@@ -14,18 +14,22 @@ try{
  await go('');await page.locator('.portrait-frame img').evaluate(i=>i.decode());
  await page.screenshot({path:'/tmp/revision-desktop.png',fullPage:true,animations:'disabled'});
  assert.equal(await page.locator('.invitation').count(),0);
- assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
- assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(16, 16, 16)');
+ assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(17, 17, 17)');
+ assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(17, 17, 17)');
  console.log('All restaurants and branch directions');await go('#restaurants');
+ await expect(page.locator('.portfolio-project')).toHaveCount(6);
  for(const name of ['KAIZU','KYOKO','Nashmeyyeh','FruitMania','Jaj Makeena','SAKAI']){
-  await page.getByRole('tab',{name,exact:true}).click();await expect(page.locator('.brand-title h3')).toHaveText(name);await expect(page.locator('.dish-preview-list button')).toHaveCount(3);
-  await page.locator('.dish-preview-list button').nth(1).click();await expect(page.locator('.dish-preview-list button').nth(1)).toHaveAttribute('aria-pressed','true');
-  if(name==='Jaj Makeena'){await expect(page.locator('.brand-feature .intentional-placeholder')).toBeVisible();assert.ok(!(await page.locator('.brand-feature').innerText()).includes('A flavour worth discovering'));}
+  await expect(page.locator('.portfolio-project').getByRole('heading',{name,exact:true})).toBeVisible();
+  const control=page.locator('.brand-accordion').getByRole('button',{name,exact:true});
+  if(await control.getAttribute('aria-expanded')!=='true')await control.click();
+  const region=page.getByRole('region',{name,exact:true});await expect(region).toBeVisible();await expect(region.locator('.accordion-previews button')).toHaveCount(3);
+  await region.locator('.accordion-previews button').nth(1).click();await expect(region.locator('.accordion-previews button').nth(1)).toHaveAttribute('aria-pressed','true');
+  if(name==='Jaj Makeena'){await expect(page.locator('.accordion-feature .intentional-placeholder')).toBeVisible();}
  }
- await page.getByRole('tab',{name:'KAIZU',exact:true}).focus();await page.keyboard.press('ArrowRight');await expect(page.getByRole('tab',{name:'KYOKO',exact:true})).toBeFocused();
- await page.getByRole('tab',{name:'FruitMania',exact:true}).click();await page.getByLabel('FruitMania directions branch').selectOption('fruitmania-al-ain');await expect(page.locator('.explorer-directions a')).toHaveAttribute('href',branches.find(b=>b.id==='fruitmania-al-ain').directions);
+ await page.locator('.brand-accordion').getByRole('button',{name:'KAIZU',exact:true}).focus();await page.keyboard.press('ArrowDown');await expect(page.locator('.brand-accordion').getByRole('button',{name:'KYOKO',exact:true})).toBeFocused();
+ await page.getByLabel('Gallery FruitMania directions branch').selectOption('fruitmania-al-ain');await expect(page.locator('.project-fruitmania .brand-directions a')).toHaveAttribute('href',branches.find(b=>b.id==='fruitmania-al-ain').directions);
  console.log('Focused finder: meal flow, groups, state, original budget and curation');await go('');
- await page.locator('.hero-cravings').getByRole('button',{name:'Sushi',exact:true}).click();
+ await page.locator('.craving-feature [data-craving="Sushi"]').click();
  await expect(dialog).toBeVisible();await expect(dialog.locator('.cravings').getByRole('button',{name:'Sushi',exact:true})).toHaveAttribute('aria-pressed','true');
  assert.equal(await dialog.locator('.finder-live-summary').count(),0);
  await next();await expect(dialog.getByRole('group',{name:'Protein',exact:true})).toBeVisible();await expect(dialog.getByRole('group',{name:'Preparation',exact:true})).toBeVisible();await expect(dialog.getByRole('group',{name:'Spice preference',exact:true})).toBeVisible();
@@ -43,7 +47,7 @@ try{
  await page.getByRole('button',{name:'Change craving',exact:true}).click();await expect(dialog.locator('.cravings').getByRole('button',{name:'Sushi',exact:true})).toHaveAttribute('aria-pressed','true');await page.keyboard.press('Escape');
  console.log('Dessert and drink flows skip irrelevant preferences');
  for(const [craving,role] of [['Desserts','dessert'],['Juices','drink']]){
-  await go('');await page.locator('.hero-cravings').getByRole('button',{name:craving,exact:true}).click();await next();await expect(dialog.getByRole('heading',{name:'What’s your budget?',exact:true})).toBeVisible();await expect(dialog.locator('.progress')).toHaveAttribute('aria-label','Step 2 of 3');
+  await go('');await page.locator(`.craving-feature [data-craving="${craving}"]`).click();await next();await expect(dialog.getByRole('heading',{name:'What’s your budget?',exact:true})).toBeVisible();await expect(dialog.locator('.progress')).toHaveAttribute('aria-label','Step 2 of 3');
   await dialog.getByRole('button',{name:'Up to AED 50',exact:true}).click();await next();
   if(craving==='Juices'){await dialog.getByRole('button',{name:'Choose a branch',exact:false}).click();await expect(dialog.locator('.branch-choices')).toBeVisible();await dialog.locator('.branch-choices').getByRole('button',{name:'FruitMania Abu Dhabi',exact:true}).click();}
   await dialog.getByRole('button',{name:'Show my matches',exact:true}).click();await expect(page.locator('.dish-card')).toHaveCount(6);await checkLimit(50);assert.ok((await page.locator('.dish-card').evaluateAll(items=>items.map(e=>e.dataset.role))).every(r=>r===role));
@@ -67,9 +71,9 @@ try{
  console.log('Keyboard, typography, mobile, tablet and reduced motion');
  await page.locator('nav').getByRole('button',{name:'SS Menu Finder',exact:true}).click();await expect(dialog).toBeVisible();await dialog.getByRole('button',{name:'Close finder'}).focus();await page.keyboard.press('Shift+Tab');assert.ok(await dialog.evaluate(d=>d.contains(document.activeElement)));await page.keyboard.press('Escape');await expect(page.locator('nav').getByRole('button',{name:'SS Menu Finder',exact:true})).toBeFocused();
  for(const width of [768,390,320]){await page.setViewportSize({width,height:900});for(const hash of ['','#restaurants','#locations','#menu','#restaurant/jaj-makeena']){await go(hash);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow: ${width} ${hash}`);}await go('');await page.screenshot({path:`/tmp/revision-${width}.png`,fullPage:true,animations:'disabled'});}
- await page.setViewportSize({width:390,height:844});await go('');await page.locator('.hero-cravings').getByRole('button',{name:'Ramen',exact:true}).click();await page.screenshot({path:'/tmp/revision-finder-mobile.png',fullPage:false,animations:'disabled'});assert.ok(await dialog.locator('.cravings button').evaluateAll(items=>items.length>0&&items.every(el=>parseFloat(getComputedStyle(el).fontSize)>=16)));await next();await expect(dialog.getByRole('group',{name:'Protein',exact:true})).toBeVisible();await page.keyboard.press('Escape');
+ await page.setViewportSize({width:390,height:844});await go('');await page.locator('.craving-feature [data-craving="Ramen"]').click();await page.screenshot({path:'/tmp/revision-finder-mobile.png',fullPage:false,animations:'disabled'});assert.ok(await dialog.locator('.cravings button').evaluateAll(items=>items.length>0&&items.every(el=>parseFloat(getComputedStyle(el).fontSize)>=16)));await next();await expect(dialog.getByRole('group',{name:'Protein',exact:true})).toBeVisible();await page.keyboard.press('Escape');
  await go('#locations');await page.getByRole('button',{name:'Explore map',exact:true}).click();await expect(page.locator('.map')).toBeVisible();await page.getByRole('button',{name:'FruitMania · Al Ain map pin',exact:true}).click();await expect(page.locator('.branch-list')).toBeVisible();await expect(page.locator('[data-branch="fruitmania-al-ain"]')).toHaveClass(/selected/);await expect(page.locator('[data-branch="fruitmania-al-ain"]')).toBeInViewport();
- await page.emulateMedia({reducedMotion:'reduce'});await go('#restaurants');assert.equal(await page.locator('.brand-story').evaluate(e=>getComputedStyle(e).animationName),'none');assert.deepEqual(errors,[]);
+ await page.emulateMedia({reducedMotion:'reduce'});await go('#restaurants');assert.equal(await page.locator('.personal-hero-art').evaluate(e=>getComputedStyle(e).animationName),'none');assert.deepEqual(errors,[]);
  const touchContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const touch=await touchContext.newPage();await touch.route('https://basemaps.cartocdn.com/**',route=>route.abort());await touch.route('https://tile.openstreetmap.org/**',route=>route.abort());
  await touch.goto(base+'#locations');await touch.getByRole('button',{name:'Explore map',exact:true}).tap();await expect(touch.locator('.regional-land[data-country="United Arab Emirates"]')).toBeVisible();await touch.getByRole('button',{name:'Street detail',exact:true}).tap();await expect(touch.getByText('Street tiles could not load.',{exact:false})).toBeVisible();await expect(touch.locator('.branch-pin-shell')).toHaveCount(7);assert.equal(await touch.locator('.map').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(22, 38, 48)');
