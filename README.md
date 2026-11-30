@@ -40,8 +40,17 @@ Use the existing checkout in `/workspace/shadi-shawqi`; each cloud task is isola
 
 ## Validation performed
 
-Production build and ESLint pass. Seven unit tests cover original-price budgets, unknown prices, branch applicability, ranking, source records, and straight-line distances. Chromium journeys passed for guided completion and Back answer persistence, strict budget results, searches for all six brands, empty results, all seven branch selections, granted and declined geolocation, mobile navigation, and mobile horizontal overflow. No uncaught browser errors were observed. All seven branch markers use user-confirmed coordinates; live external menus and directions were not validated because of network restrictions.
+Production build and ESLint pass. Nine unit tests cover original-price budgets, unknown prices, branch applicability, ranking, source records, and straight-line distances. Chromium journeys passed for guided completion and Back answer persistence, strict budget results, searches for all six brands, empty results, all seven branch selections, granted and declined geolocation, mobile navigation, and mobile horizontal overflow. No uncaught browser errors were observed. All seven branch markers use user-confirmed coordinates; live external menus and directions were not validated because of network restrictions.
 
 ## Static hosting
 
 The production build uses relative URLs and hash navigation, so it works at a domain root or GitHub Pages project path. Deploy the contents of `dist/`, not the source directory. GitHub Pages can serve a `gh-pages` branch from its root. Keep `.nojekyll` in that branch. Rebuild and republish after changes.
+
+
+## Editorial redesign
+
+The homepage now pairs the supplied portrait with a real KAIZU dish and craving shortcuts that prefill SS Menu Finder. `src/Portfolio.jsx` contains the interactive brand explorer (tabs, keyboard arrows, swipe, dish selection, branch directions) and the finder feature. `src/editorial.css` supplies the responsive editorial layout and reduced-motion rules. The native modal finder includes editable answer summaries, explicit keyboard focus cycling, and a full-screen mobile layout. Results include expandable descriptions and specific no-match recovery actions.
+
+Map filters, markers, branch cards, and mobile map/list views stay coordinated. Marker activation reveals its branch card; keyboard activation transfers focus to that card. Mobile touch dragging is disabled to preserve page scrolling; visible pan and zoom controls remain available. No coordinates, original prices, menu records, photos, or branch URLs were changed by the redesign.
+
+Validation includes nine unit tests, build, ESLint, source-data diff checks, and reading every referenced photo file. The expanded Chromium journey suite covers hero prefill, finder Back and summary controls, price caps, six-brand search and switching, keyboard tabs, both FruitMania directions, seven map markers, map/list sync, granted/denied/unavailable/timed-out location, focus trapping/restoration, emulated swipe, 320/390/768/1440-pixel layouts, and reduced motion. It can run against a built project path with `SITE_URL=http://localhost:4180/shadi-shawqi/ node scripts/browser-check.mjs`. This JavaScript project has no separate type-check command. Physical-device Safari/Android testing and live external destinations remain unverified. Some branch menu applicability remains unconfirmed as described above.
