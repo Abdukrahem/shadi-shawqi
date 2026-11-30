@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {matchDishes,distance} from './matching.js';
+import dishes from './dishes.json' with {type:'json'};
+const base={id:'a',restaurantId:'sakai',name:'Spicy Ramen',category:'Ramen',description:'',originalPriceAED:53,tags:['spicy'],branchIds:['one']};
+test('budget uses original price and never discounted price',()=>{assert.equal(matchDishes([base],{budget:45}).length,0);assert.equal(matchDishes([base],{budget:53}).length,1);const actual=dishes.find(d=>d.restaurantId==='sakai'&&d.name.startsWith('Crispy Prawn Volcano'));assert.equal(actual.originalPriceAED,53);assert.equal(matchDishes([actual],{budget:42.4}).length,0);});
+test('unknown prices allowed for any budget and excluded under a cap',()=>{const d={...base,originalPriceAED:null};assert.equal(matchDishes([d]).length,1);assert.equal(matchDishes([d],{budget:500}).length,0);});
+test('unknown branch applicability never becomes confirmed',()=>{assert.equal(matchDishes([{...base,branchIds:null}],{branch:'one'}).length,0);assert.equal(matchDishes([base],{branch:'one'}).length,1);assert.equal(matchDishes([base],{branch:'two'}).length,0);});
+test('preferences rank eligible dishes without relaxing explicit constraints',()=>{const other={...base,id:'b',name:'Salmon roll',category:'Sushi',tags:['salmon']};assert.equal(matchDishes([other,base],{cravings:['Ramen']})[0].id,'a');assert.equal(matchDishes([base],{restaurant:'kaizu'}).length,0);});
+test('FruitMania Al Ain availability is not assumed',()=>assert.equal(matchDishes(dishes,{branch:'fruitmania-al-ain'}).length,0));
+test('distance uses straight-line kilometers',()=>{assert.equal(distance([24,54],[24,54]),0);assert.ok(distance([0,0],[0,1])>111&&distance([0,0],[0,1])<112);});
+test('all records retain source evidence and unique IDs',()=>{assert.equal(new Set(dishes.map(d=>d.id)).size,dishes.length);assert.ok(dishes.every(d=>d.source.page>0&&d.source.filename.endsWith('.pdf')));assert.equal(new Set(dishes.map(d=>d.restaurantId)).size,6);});
