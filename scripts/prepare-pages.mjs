@@ -5,6 +5,9 @@ import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 if(!existsSync('dist/index.html'))throw Error('Run npm run build before preparing Pages.');
 writeFileSync('dist/.nojekyll','');
+// This branch is an already-built GitHub Pages artifact, not Vercel's source.
+// Vercel must deploy the Vite project from main instead of rebuilding this branch.
+writeFileSync('dist/vercel.json',JSON.stringify({git:{deploymentEnabled:false}},null,2)+'\n');
 let retained=0;
 for(const suffix of ['', '^', '^^']){
  const ref='refs/remotes/origin/gh-pages'+suffix;

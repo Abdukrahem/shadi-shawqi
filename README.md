@@ -77,3 +77,7 @@ The preparation script creates `.nojekyll` and retains the preceding three publi
 ## Skill-guided refinement
 
 The linked design instructions were reviewed and applied selectively to the existing portfolio. [Design notes](docs/design-refinement.md) record the decisions, changes and review scope; [source revisions](docs/design-skill-sources.json) pin every instruction source. The updated masthead, mobile portrait, type spacing, input feedback, responsive finder, semantic headings and keyboard navigation preserve all source menus and matching data. One lazy GSAP/ScrollTrigger photo composition follows native scrolling and reverts under reduced motion. `scripts/refinement-check.mjs` covers navigation dismissal/focus, immediate keyboard feedback, rapid finder steps, short landscape screens, visible phone portrait/actions and press response.
+
+## Vercel hosting
+
+The Vercel site is `https://shadi-shawqi.vercel.app/`, a separate deployment from GitHub Pages. Root `vercel.json` makes Vercel build the Vite source on `main` using `npm ci`, `npm run build`, and `dist`. The Pages preparation script disables Vercel deployments for the static `gh-pages` artifact. See [Vercel deployment settings](docs/vercel-deployment.md) for the existing project's required repository, root and production-branch settings.
