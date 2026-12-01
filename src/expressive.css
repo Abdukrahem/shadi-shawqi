@@ -42,7 +42,7 @@
   padding: 5px 5px 0;
   box-shadow: 0 12px 36px rgb(0 0 0 / .52);
 }
-.hero-food > img { width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; }
+.hero-food img { width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; }
 .hero-food figcaption {
   display: flex;
   justify-content: space-between;
@@ -53,7 +53,11 @@
   font-weight: 800;
   line-height: 1.25;
 }
-.hero-food figcaption span { opacity: .83; }
+.hero-food .hero-food-brand { margin-left: auto; }
+.hero-food:active { background: var(--copper-light); }
+@media (hover: hover) and (pointer: fine) {
+  .hero-food:hover { background: var(--copper-light); }
+}
 .hero-copy { grid-area: 2 / 1; align-self: end; padding: 40px 24px 5px 1px; }
 .hero-copy p { max-width: 46ch; color: #e1d6cb; font-size: clamp(1.02rem, 1.43vw, 1.28rem); line-height: 1.57; text-wrap: pretty; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
@@ -130,6 +134,7 @@
 .brand-accordion-control > svg { color: var(--muted); }
 .brand-accordion-control[aria-expanded="true"] { background: color-mix(in srgb, var(--brand-accent) 18%, #1b1716); }
 .brand-accordion-control[aria-expanded="true"] > :is(.brand-index, svg) { color: var(--copper-light); }
+.brand-accordion-control[aria-disabled="true"] { cursor: default; }
 .brand-accordion-control:active { background: #342721; }
 @media (hover: hover) and (pointer: fine) {
   .brand-accordion-control[aria-expanded="false"]:hover { background: #24201e; }
@@ -383,7 +388,7 @@ html:not([data-input-method="keyboard"]) .brand-photo > :is(img, .intentional-pl
   .hero-portrait { inset: 0 14px 0 0; width: calc(100% - 14px); object-position: 50% 39%; }
   .hero-food { inset: auto 0 10px auto; width: clamp(119px, 34vw, 190px); padding: 4px 4px 0; }
   .hero-food figcaption { font-size: .63rem; gap: 3px; padding: 5px 3px; }
-  .hero-food figcaption span { display: none; }
+  .hero-food .hero-food-brand { display: none; }
   .hero-copy { align-self: stretch; padding: 18px 0 0; }
   .hero-copy p { max-width: 39ch; }
   .hero-actions { margin-top: 16px; gap: 8px; align-items: stretch; }

@@ -36,13 +36,11 @@ export default function Locations({ initialRestaurant, position, pending, status
   }, []);
 
   const selectFromList = (id, keyboard) => {
+    if (id === selected) setFit((n) => n + 1);
     setSelected(id);
     setFocusPin(keyboard);
     if (matchMedia("(max-width: 820px)").matches) {
       mapRegion.current.scrollIntoView({ block: "start" });
-    }
-    if (keyboard && id === selected) {
-      mapRegion.current.querySelector('.branch-pin-shell[aria-pressed="true"]')?.focus();
     }
   };
 

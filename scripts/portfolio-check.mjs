@@ -20,6 +20,8 @@ try {
   await expect(page.locator(".footer-personal a")).toHaveAttribute("href", "https://www.instagram.com/the.ss/");
   await expect(page.locator("#home .hero-portrait")).toHaveAttribute("src", "./assets/shadi-portrait.jpg");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.getByRole("link", { name: "View SAKAI menu" }).click();
+  await expect(page.getByRole("heading", { name: "SAKAI menu", level: 1 })).toBeVisible();
 
   const navigation = page.getByRole("navigation", { name: "Main navigation" });
   for (const [name, hash] of [["About", "about"], ["Restaurants", "restaurants"], ["Locations", "locations"]]) {
@@ -38,7 +40,7 @@ try {
   for (const restaurant of restaurants) {
     const control = page.locator(`#brand-control-${restaurant.id}`);
     const panel = page.locator(".brand-panel");
-    await control.click();
+    if (await control.isEnabled()) await control.click();
     await expect(control).toHaveAttribute("aria-expanded", "true");
     await expect(panel).toHaveCount(1);
     await expect(panel).toHaveAttribute("id", `brand-content-${restaurant.id}`);
@@ -79,6 +81,21 @@ try {
   await page.keyboard.press("Enter");
   await expect(page.locator("#brand-control-nashmeyyeh")).toHaveAttribute("aria-expanded", "true");
 
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await phone.goto(base + "#restaurants");
+  const row = phone.getByRole("button", { name: "KYOKO", exact: true });
+  await expect(row).toHaveAttribute("aria-expanded", "false");
+  await expect(phone.locator(".brand-panel")).toHaveCount(0);
+  await row.tap();
+  await expect(row).toHaveAttribute("aria-expanded", "true");
+  await expect(phone.locator("#brand-content-kyoko")).toBeVisible();
+  await row.tap();
+  await expect(row).toHaveAttribute("aria-expanded", "false");
+  await expect(phone.locator(".brand-panel")).toHaveCount(0);
+  await row.tap();
+  await expect(row).toHaveAttribute("aria-expanded", "true");
+  await phone.close();
+
   await mkdir(review, { recursive: true });
   for (const [width, height, label] of [[1440, 940, "desktop"], [768, 900, "tablet"], [390, 844, "mobile"]]) {
     await page.setViewportSize({ width, height });
@@ -95,6 +112,10 @@ try {
     assert.deepEqual(brokenImages, []);
     assert.ok(await page.evaluate(() => document.fonts.check("800 20px Manrope")));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${width}px overflow`);
+    if (width <= 700) {
+      await page.locator("#brand-control-kaizu").click();
+      await expect(page.locator(".brand-panel")).toHaveCount(1);
+    }
     const [controlBox, panelBox] = await Promise.all([
       page.locator("#brand-control-kaizu").boundingBox(),
       page.locator(".brand-panel").boundingBox(),

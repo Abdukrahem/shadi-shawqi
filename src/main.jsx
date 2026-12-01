@@ -133,7 +133,7 @@ function App() {
   const [route, setRoute] = useState(window.location.hash.slice(1) || "home");
   const [nav, setNav] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
-  const [activeBrand, setActiveBrand] = useState("kaizu");
+  const [activeBrand, setActiveBrand] = useState("");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(emptyAnswers);
   const [submitted, setSubmitted] = useState(null);

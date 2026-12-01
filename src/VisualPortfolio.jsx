@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Instagram, MapPin, Plus } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, Instagram, MapPin, Minus, Plus } from "lucide-react";
 import { branches, byId, cravings, restaurants } from "./data";
 import { FoodImage, Logo, dishTitle, priceLabel } from "./Portfolio";
 import { cravingMedia } from "./cravingMedia";
@@ -12,6 +12,7 @@ const previewIds = {
   fruitmania: ["fruitmania-23", "fruitmania-59", "fruitmania-12"],
   sakai: ["sakai-54", "sakai-55", "sakai-17"],
 };
+const compactShowcase = "(max-width: 700px)";
 
 export function usePortfolioReveals(onPortfolio) {
   useEffect(() => {
@@ -48,10 +49,16 @@ export function PersonalHero({ dishes }) {
             alt="Shadi Shawqi"
             fetchPriority="high"
           />
-          <figure className="hero-food">
-            <FoodImage dish={dish} eager decorative />
-            <figcaption>{dishTitle(dish)} <span>SAKAI</span></figcaption>
-          </figure>
+          <a className="hero-food" href="#menu/sakai" aria-label="View SAKAI menu">
+            <figure>
+              <FoodImage dish={dish} eager decorative />
+              <figcaption>
+                <span>{dishTitle(dish)}</span>
+                <span className="hero-food-brand">SAKAI</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </figcaption>
+            </figure>
+          </a>
         </div>
         <div className="hero-copy">
           <p>A personal look at six restaurant brands across the UAE, and the flavours that bring them together.</p>
@@ -157,12 +164,22 @@ function BrandPanel({ restaurant, previews, photo, onPreview }) {
 
 export function RestaurantShowcase({ dishes, active, onSelect }) {
   const [chosen, setChosen] = useState({});
+  const [compact, setCompact] = useState(() => matchMedia(compactShowcase).matches);
   const controls = useRef([]);
-  const current = byId[active];
-  const previews = previewIds[active]
-    ? previewIds[active].map((id) => dishes.find((dish) => dish.id === id))
-    : dishes.filter((dish) => dish.restaurantId === active && itemRole(dish) === "meal").slice(0, 3);
-  const photo = previews.find((dish) => chosen[active] === dish.id) || previews[0];
+  const selectedId = active || (compact ? "" : restaurants[0].id);
+  const current = byId[selectedId];
+  const previews = previewIds[selectedId]
+    ? previewIds[selectedId].map((id) => dishes.find((dish) => dish.id === id))
+    : dishes.filter((dish) => dish.restaurantId === selectedId && itemRole(dish) === "meal").slice(0, 3);
+  const photo = previews.find((dish) => chosen[selectedId] === dish.id) || previews[0];
+
+  useEffect(() => {
+    const query = matchMedia(compactShowcase);
+    const resize = () => setCompact(query.matches);
+    query.addEventListener("change", resize);
+    return () => query.removeEventListener("change", resize);
+  }, []);
+
   const moveFocus = (event, index) => {
     const order = {
       ArrowDown: (index + 1) % restaurants.length,
@@ -175,9 +192,10 @@ export function RestaurantShowcase({ dishes, active, onSelect }) {
     controls.current[order[event.key]]?.focus();
   };
   const chooseBrand = (event, id) => {
+    if (!compact && selectedId === id) return;
     const control = event.currentTarget;
-    onSelect(id);
-    if (matchMedia("(max-width: 700px)").matches) {
+    onSelect(selectedId === id ? "" : id);
+    if (compact) {
       requestAnimationFrame(() => {
         if (control.getBoundingClientRect().top < 76) control.scrollIntoView({ block: "start" });
       });
@@ -190,9 +208,10 @@ export function RestaurantShowcase({ dishes, active, onSelect }) {
           <h2 id="restaurants-title" className="display-title" tabIndex={-1}>The <em>restaurants.</em></h2>
           <p>Explore menus and directions for all six brands.</p>
         </div>
-        <div className="brand-accordion" style={{ "--brand-accent": current.color }}>
+        <div className="brand-accordion" style={{ "--brand-accent": current?.color }}>
           {restaurants.map((restaurant, index) => {
-            const selected = active === restaurant.id;
+            const selected = selectedId === restaurant.id;
+            const Indicator = selected ? (compact ? Minus : Check) : Plus;
             return (
               <React.Fragment key={restaurant.id}>
                 <h3 className="brand-row" style={{ "--brand-row": index + 1 }}>
@@ -203,6 +222,7 @@ export function RestaurantShowcase({ dishes, active, onSelect }) {
                     id={`brand-control-${restaurant.id}`}
                     aria-label={restaurant.name}
                     aria-expanded={selected}
+                    aria-disabled={selected && !compact ? true : undefined}
                     aria-controls={`brand-content-${restaurant.id}`}
                     onClick={(event) => chooseBrand(event, restaurant.id)}
                     onKeyDown={(event) => moveFocus(event, index)}
@@ -212,7 +232,7 @@ export function RestaurantShowcase({ dishes, active, onSelect }) {
                       <strong>{restaurant.name}</strong>
                       <small>{restaurant.type}</small>
                     </span>
-                    {selected ? <ArrowUpRight aria-hidden="true" size={24} /> : <Plus aria-hidden="true" size={22} />}
+                    <Indicator aria-hidden="true" size={22} />
                   </button>
                 </h3>
                 {selected ? (
@@ -220,7 +240,7 @@ export function RestaurantShowcase({ dishes, active, onSelect }) {
                     restaurant={restaurant}
                     previews={previews}
                     photo={photo}
-                    onPreview={(id) => setChosen((previous) => ({ ...previous, [active]: id }))}
+                    onPreview={(id) => setChosen((previous) => ({ ...previous, [selectedId]: id }))}
                   />
                 ) : <div id={`brand-content-${restaurant.id}`} hidden />}
               </React.Fragment>

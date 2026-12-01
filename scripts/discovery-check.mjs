@@ -41,6 +41,12 @@ try {
     await expect(page.locator(".leaflet-popup-content")).toContainText(`${byId[branch.restaurantId].name} · ${branch.area}`);
   }
   assert.deepEqual(clickedDirections, branches.map((branch) => branch.directions));
+  const sakai = branches.find((branch) => branch.restaurantId === "sakai");
+  await page.locator(".leaflet-popup-close-button").click();
+  await expect(page.locator(".leaflet-popup")).toHaveCount(0);
+  await row(sakai.id).locator(".branch-select").click();
+  await expect(page.locator(".leaflet-popup-content")).toContainText("SAKAI · Abu Dhabi");
+
   for (const branch of branches) {
     await reset();
     await pin(branch).click();
