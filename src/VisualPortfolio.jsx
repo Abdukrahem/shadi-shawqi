@@ -28,6 +28,15 @@ const dishFor = (dishes, id) =>
   dishes.find((d) => d.restaurantId === id);
 
 export function usePortfolioMotion(route) {
+  const onPortfolio =
+    [
+      "#home",
+      "#about",
+      "#restaurants",
+      "#explore",
+      "#finder",
+      "#locations",
+    ].includes(route) || route.startsWith("#locations/");
   useEffect(() => {
     if (
       matchMedia("(prefers-reduced-motion:reduce)").matches ||
@@ -50,6 +59,59 @@ export function usePortfolioMotion(route) {
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [route]);
+  useEffect(() => {
+    const art = document.querySelector(".introduction-art");
+    if (!onPortfolio || !art) return;
+    let disposed = false;
+    let media;
+    // One lazy, scroll-driven photo story. Normal reading and scroll stay native.
+    Promise.all([import("gsap"), import("gsap/ScrollTrigger")])
+      .then(([{ gsap }, { ScrollTrigger }]) => {
+        if (disposed) return;
+        gsap.registerPlugin(ScrollTrigger);
+        media = gsap.matchMedia();
+        media.add(
+          "(prefers-reduced-motion: no-preference)",
+          () => {
+            const journey = gsap.timeline({
+              scrollTrigger: {
+                trigger: art,
+                start: "top 90%",
+                end: "center 40%",
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            });
+            journey.fromTo(
+              ".introduction-main",
+              { y: 18 },
+              { y: 0, duration: 1, ease: "none" },
+              0,
+            );
+            journey.fromTo(
+              ".introduction-main > img",
+              { scale: 1.06 },
+              { scale: 1, duration: 1, ease: "none" },
+              0,
+            );
+            journey.fromTo(
+              ".introduction-small",
+              { y: () => (innerWidth <= 600 ? -64 : -108), scale: 0.85 },
+              { y: 0, scale: 1, duration: 1, ease: "none" },
+              0.08,
+            );
+          },
+          art,
+        );
+      })
+      .catch(() => {
+        // The complete static composition remains usable if enhancement cannot load.
+      });
+    return () => {
+      disposed = true;
+      media?.revert();
+    };
+  }, [onPortfolio]);
 }
 
 export function PersonalHero({ dishes }) {
@@ -63,25 +125,18 @@ export function PersonalHero({ dishes }) {
       aria-labelledby="personal-title"
     >
       <div className="site-wrap">
-        <div className="hero-kicker">
-          <span>Shadi’s hospitality portfolio</span>
-          <span>United Arab Emirates</span>
-        </div>
+        <h1 id="personal-title" className="hero-name">
+          SHADI <span>SHAWQI.</span>
+        </h1>
         <div className="personal-hero-layout">
           <div className="personal-hero-copy">
-            <h1 id="personal-title" className="hero-name">
-              SHADI
-              <br />
-              <span>SHAWQI.</span>
-            </h1>
             <p className="personal-hero-intro">
               Different kitchens.
               <br />A world of shared experiences.
             </p>
             <p className="personal-hero-description">
-              A personal look at my restaurant portfolio,
-              <br className="desktop-break" /> and the flavours that bring it
-              together.
+              A personal look at six restaurant brands across the UAE, and the
+              flavours that bring them together.
             </p>
             <div className="personal-hero-actions">
               <a className="button primary" href="#restaurants">
@@ -110,7 +165,6 @@ export function PersonalHero({ dishes }) {
                   </div>
                 )}
               </div>
-              <span>THE PERSON BEHIND THE PORTFOLIO</span>
             </div>
             <ExploreDishButton
               dish={sushi}
@@ -128,11 +182,6 @@ export function PersonalHero({ dishes }) {
               <FoodImage dish={chicken} />
               <span>A taste of the portfolio</span>
             </ExploreDishButton>
-            <div className="hero-art-word" aria-hidden="true">
-              a little
-              <br />
-              <em>different.</em>
-            </div>
           </div>
         </div>
         <div className="personal-hero-bottom">
@@ -162,9 +211,6 @@ export function PersonalIntroduction({ dishes }) {
       aria-labelledby="introduction-title"
     >
       <div className="site-wrap">
-        <p className="eyebrow" data-reveal>
-          A personal introduction
-        </p>
         <div className="introduction-layout">
           <div className="introduction-copy" data-reveal>
             <h2 id="introduction-title">
@@ -286,7 +332,6 @@ export function RestaurantGallery({ dishes, onBrowse }) {
     >
       <div className="site-wrap">
         <div className="gallery-heading" data-reveal>
-          <p className="eyebrow">The restaurant portfolio</p>
           <h2 id="gallery-title">
             SIX KITCHENS.
             <br />
@@ -303,7 +348,7 @@ export function RestaurantGallery({ dishes, onBrowse }) {
           </div>
         </div>
         <div className="portfolio-gallery">
-          {restaurants.map((r, i) => {
+          {restaurants.map((r) => {
             const dish = dishFor(dishes, r.id);
             return (
               <article
@@ -319,9 +364,7 @@ export function RestaurantGallery({ dishes, onBrowse }) {
                       <ArrowUpRight size={24} />
                     </span>
                   </ExploreDishButton>
-                  <span className="project-number">
-                    0{i + 1} / {r.type}
-                  </span>
+                  <span className="project-number">{r.type}</span>
                 </div>
                 <div className="project-copy" data-reveal>
                   <div className="project-heading">
@@ -384,7 +427,6 @@ export function BrandAccordion({ dishes, onBrowse }) {
     >
       <div className="site-wrap">
         <div className="exploration-heading" data-reveal>
-          <p className="eyebrow">Take a closer look</p>
           <h2 id="exploration-title">
             A DIFFERENT
             <br />
@@ -403,7 +445,7 @@ export function BrandAccordion({ dishes, onBrowse }) {
                 dish={photo}
                 className="accordion-desktop-photo"
               >
-                <FoodImage dish={photo} />
+                <FoodImage dish={photo} decorative />
                 <span>
                   {dishTitle(photo)} <ArrowUpRight size={20} />
                 </span>
@@ -530,13 +572,13 @@ export function CravingFeature({ dishes, onCraving, onSurprise, onBrowse }) {
     >
       <div className="site-wrap">
         <div className="craving-feature-heading" data-reveal>
-          <p className="eyebrow">SS Menu Finder</p>
           <h2 id="craving-title">
             WHAT ARE
             <br />
             YOU <em>craving?</em>
           </h2>
           <div>
+            <span className="finder-wordmark">SS Menu Finder</span>
             <p>
               A craving is a good place to start.
               <br />

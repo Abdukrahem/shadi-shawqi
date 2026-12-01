@@ -20,6 +20,7 @@ The project uses JavaScript and has no separate type-check command. Browser chec
 node scripts/portfolio-check.mjs
 node scripts/browser-check.mjs
 node scripts/discovery-check.mjs
+node scripts/refinement-check.mjs
 ```
 
 Set `SITE_URL` to test another server, including a production project path, for example `http://localhost:4190/shadi-shawqi/`.
@@ -72,3 +73,7 @@ node scripts/prepare-pages.mjs
 ```
 
 The preparation script creates `.nojekyll` and retains the preceding three published revisions' hashed JavaScript, CSS, and font assets. This allows older open tabs to load lazy map chunks across publication. GitHub Pages serves the result at `https://abdukrahem.github.io/shadi-shawqi/`.
+
+## Skill-guided refinement
+
+The linked design instructions were reviewed and applied selectively to the existing portfolio. [Design notes](docs/design-refinement.md) record the decisions, changes and review scope; [source revisions](docs/design-skill-sources.json) pin every instruction source. The updated masthead, mobile portrait, type spacing, input feedback, responsive finder, semantic headings and keyboard navigation preserve all source menus and matching data. One lazy GSAP/ScrollTrigger photo composition follows native scrolling and reverts under reduced motion. `scripts/refinement-check.mjs` covers navigation dismissal/focus, immediate keyboard feedback, rapid finder steps, short landscape screens, visible phone portrait/actions and press response.

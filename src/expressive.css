@@ -44,7 +44,7 @@ h2,
 h3 {
   font-family: var(--sans);
   font-weight: 800;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
 }
 h1,
 h2 {
@@ -116,17 +116,21 @@ button {
   color: #111111;
   border-color: #bc8056;
 }
-.primary:hover:not(:disabled) {
-  background: #d3986e;
-  border-color: #d3986e;
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled) {
+    background: #d3986e;
+    border-color: #d3986e;
+  }
 }
 .secondary {
   background: transparent;
   color: #f4efe7;
   border-color: #b89e92;
 }
-.secondary:hover {
-  background: #38282a;
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover {
+    background: #38282a;
+  }
 }
 .text-link {
   font-size: 17px;
@@ -135,15 +139,21 @@ button {
   color: inherit;
   min-height: 46px;
 }
-.text-link:hover {
-  color: inherit;
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover {
+    color: inherit;
+  }
 }
 .button svg,
 .text-link svg {
   transition: transform 0.2s;
 }
-.button:hover svg,
-.text-link:hover svg,
+@media (hover: hover) and (pointer: fine) {
+  .button:hover svg,
+  .text-link:hover svg {
+    transform: translate(3px, -2px);
+  }
+}
 .button:focus-visible svg,
 .text-link:focus-visible svg {
   transform: translate(3px, -2px);
@@ -153,8 +163,10 @@ button {
   color: #f4efe7;
   border-color: #431f28;
 }
-.theme-cream .button.primary:hover {
-  background: #632d3b;
+@media (hover: hover) and (pointer: fine) {
+  .theme-cream .button.primary:hover {
+    background: #632d3b;
+  }
 }
 .theme-cream .button.secondary {
   color: #111;
@@ -185,8 +197,7 @@ header.site-header {
   padding: 0;
   margin: 0;
   border-bottom: 1px solid #5d5147;
-  background: #111111f5;
-  backdrop-filter: blur(16px);
+  background: #111111;
 }
 .site-nav-inner {
   width: calc(100% - var(--side) * 2);
@@ -241,8 +252,12 @@ header.site-header {
   background: #bc8056;
   transition: right 0.2s;
 }
-.site-header nav > a.active:after,
-.site-header nav > a:hover:after {
+@media (hover: hover) and (pointer: fine) {
+  .site-header nav > a:hover:after {
+    right: 0;
+  }
+}
+.site-header nav > a.active:after {
   right: 0;
 }
 .site-header nav > a.active {
@@ -258,8 +273,10 @@ header.site-header {
   min-height: 48px;
   gap: 11px;
 }
-.site-header .nav-finder:hover {
-  background: #d5a27b;
+@media (hover: hover) and (pointer: fine) {
+  .site-header .nav-finder:hover {
+    background: #d5a27b;
+  }
 }
 .site-header .nav-tools {
   display: flex;
@@ -291,188 +308,12 @@ header.site-header {
   display: none;
   color: #f4efe7;
 }
-.site-header .compare-toggle:not(:disabled):hover {
-  background: #3a2720;
+@media (hover: hover) and (pointer: fine) {
+  .site-header .compare-toggle:not(:disabled):hover {
+    background: #3a2720;
+  }
 }
 /* Personal opening: typography and photography share the stage. */
-.personal-hero {
-  overflow: hidden;
-  padding: 32px 0 0;
-}
-.hero-kicker {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  color: #c0b6ab;
-  font-size: 14px;
-}
-.personal-hero-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 36px;
-  padding: 54px 0 58px;
-  align-items: center;
-}
-.personal-hero-copy {
-  position: relative;
-  z-index: 2;
-}
-.hero-name {
-  font-size: clamp(92px, 10.9vw, 160px);
-  line-height: 0.91;
-  font-weight: 800;
-  letter-spacing: -0.075em;
-  color: #f4efe7;
-  margin: 0 0 32px;
-}
-.hero-name > span {
-  color: #f4efe7;
-}
-.personal-hero-intro {
-  font-size: clamp(22px, 2.1vw, 29px);
-  line-height: 1.4;
-  color: #f4efe7;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  margin: 0 0 21px;
-}
-.personal-hero-description {
-  font-size: 17px;
-  line-height: 1.8;
-  color: #c2b9b0;
-  margin: 0 0 28px;
-}
-.personal-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-}
-.hero-finder-action {
-  background: transparent;
-  color: #f4efe7;
-  border: 1px solid #b19782;
-}
-.hero-finder-action:hover {
-  background: #38261e;
-}
-.personal-hero-art {
-  position: relative;
-  min-height: 585px;
-  max-width: 550px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 17px 0 80px 50px;
-}
-.hero-portrait {
-  max-width: 420px;
-  margin: 0 18px 0 auto;
-  position: relative;
-}
-.hero-portrait .portrait-frame {
-  margin: 0;
-}
-.hero-portrait .portrait-frame > img {
-  aspect-ratio: 1/1.2;
-  width: 100%;
-  height: auto;
-  object-fit: cover;
-  object-position: center;
-  filter: grayscale(1);
-}
-.hero-portrait > span {
-  position: absolute;
-  right: -24px;
-  top: 10px;
-  writing-mode: vertical-rl;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  font-weight: 500;
-  color: #b2a79d;
-}
-.hero-dish {
-  position: absolute;
-  padding: 0;
-  cursor: zoom-in;
-  overflow: hidden;
-  box-shadow: 0 15px 40px #0004;
-}
-.hero-dish > img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.hero-dish-sushi {
-  left: -35px;
-  bottom: 35px;
-  width: 245px;
-  height: 205px;
-  background: #bc8056;
-  transform: rotate(-5deg);
-  padding: 9px;
-}
-.hero-dish-sushi > img {
-  height: 155px;
-  background: #111;
-}
-.hero-dish-sushi > span {
-  font-size: 14px;
-  color: #111;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 4px 0;
-  font-weight: 700;
-}
-.hero-dish-chicken {
-  right: -5px;
-  top: -12px;
-  width: 145px;
-  height: 145px;
-  border-radius: 50%;
-  background: #28221d;
-  border: 6px solid #111;
-}
-.hero-dish-chicken > img {
-  object-fit: cover;
-}
-.hero-dish-chicken > span {
-  display: none;
-}
-.hero-art-word {
-  position: absolute;
-  bottom: 9px;
-  right: 0;
-  font-size: 24px;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-  color: #ddbc9c;
-  transform: rotate(-7deg);
-}
-.hero-art-word > em {
-  font-size: 45px;
-}
-.personal-hero-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  border-top: 1px solid #665342;
-  padding: 23px 0;
-  font-size: 15px;
-  color: #cbbfb3;
-}
-.personal-hero-bottom > a {
-  min-height: 36px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.personal-hero-bottom > a:hover {
-  color: #fff;
-}
 /* A cream interlude, followed by a legible strip of original brand identities. */
 .personal-introduction {
   padding: 108px 0 0;
@@ -486,7 +327,7 @@ header.site-header {
 .introduction-copy > h2 {
   font-size: clamp(53px, 6.4vw, 87px);
   line-height: 0.98;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.04em;
   margin-bottom: 35px;
 }
 .introduction-copy > h2 > em {
@@ -594,8 +435,10 @@ header.site-header {
   height: 78px;
   object-fit: contain;
 }
-.portfolio-logo-strip > a:hover {
-  background: #e5d7c6;
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-logo-strip > a:hover {
+    background: #e5d7c6;
+  }
 }
 .portfolio-logo-strip .logo-text {
   font-size: 19px;
@@ -618,7 +461,7 @@ header.site-header {
 .gallery-heading > h2 {
   font-size: clamp(54px, 6.8vw, 94px);
   line-height: 0.98;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.04em;
 }
 .gallery-heading > h2 > em {
   display: block;
@@ -626,7 +469,7 @@ header.site-header {
   line-height: 1.02;
   white-space: nowrap;
   margin-top: 9px;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
 }
 .gallery-heading > div {
   padding-bottom: 2px;
@@ -708,11 +551,19 @@ header.site-header {
   border-radius: 50%;
   transition: transform 0.25s;
 }
-.project-photo:hover > img,
+@media (hover: hover) and (pointer: fine) {
+  .project-photo:hover > img {
+    transform: scale(1.035);
+  }
+}
 .project-photo:focus-visible > img {
   transform: scale(1.035);
 }
-.project-photo:hover > .project-photo-link,
+@media (hover: hover) and (pointer: fine) {
+  .project-photo:hover > .project-photo-link {
+    transform: rotate(45deg);
+  }
+}
 .project-photo:focus-visible > .project-photo-link {
   transform: rotate(45deg);
 }
@@ -734,7 +585,7 @@ header.site-header {
 }
 .project-heading > h3 {
   font-size: clamp(35px, 3.6vw, 51px);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   line-height: 1.1;
 }
 .project-heading > .logo {
@@ -831,7 +682,7 @@ header.site-header {
 .exploration-heading > h2 {
   font-size: clamp(53px, 6.2vw, 87px);
   line-height: 1.02;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.04em;
 }
 .exploration-heading > h2 > em {
   color: #d7ab84;
@@ -872,7 +723,11 @@ header.site-header {
   object-fit: contain;
   transition: transform 0.4s;
 }
-.accordion-desktop-photo:hover > img,
+@media (hover: hover) and (pointer: fine) {
+  .accordion-desktop-photo:hover > img {
+    transform: scale(1.03);
+  }
+}
 .accordion-desktop-photo:focus-visible > img {
   transform: scale(1.03);
 }
@@ -936,7 +791,7 @@ header.site-header {
   padding: 18px 0;
   font-size: clamp(26px, 2.8vw, 40px);
   font-weight: 700;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   line-height: 1.2;
 }
 .brand-accordion-control > .logo {
@@ -959,9 +814,11 @@ header.site-header {
     background 0.2s,
     transform 0.25s;
 }
-.brand-accordion-control:hover > .accordion-toggle {
-  background: #493326;
-  transform: rotate(90deg);
+@media (hover: hover) and (pointer: fine) {
+  .brand-accordion-control:hover > .accordion-toggle {
+    background: #493326;
+    transform: rotate(90deg);
+  }
 }
 .brand-accordion-item.is-open .brand-accordion-control {
   color: #e7bd99;
@@ -1044,8 +901,10 @@ header.site-header {
 .accordion-previews > button[aria-pressed="true"] {
   color: #ebc4a1;
 }
-.accordion-previews > button:hover {
-  background: #292019;
+@media (hover: hover) and (pointer: fine) {
+  .accordion-previews > button:hover {
+    background: #292019;
+  }
 }
 .accordion-actions {
   margin: 0 0 17px;
@@ -1091,12 +950,12 @@ header.site-header {
 .craving-feature-heading > h2 {
   font-size: clamp(67px, 7.7vw, 111px);
   line-height: 0.98;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.04em;
   color: #f4efe7;
 }
 .craving-feature-heading > h2 > em {
   font-size: 1.15em;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   color: #dfad87;
 }
 .craving-feature-heading > div > p {
@@ -1160,11 +1019,19 @@ header.site-header {
   color: #e2cacc;
   display: block;
 }
-.craving-photo-button:hover > div > img,
+@media (hover: hover) and (pointer: fine) {
+  .craving-photo-button:hover > div > img {
+    transform: scale(1.045);
+  }
+}
 .craving-photo-button:focus-visible > div > img {
   transform: scale(1.045);
 }
-.craving-photo-button:hover > div > span,
+@media (hover: hover) and (pointer: fine) {
+  .craving-photo-button:hover > div > span {
+    transform: rotate(45deg);
+  }
+}
 .craving-photo-button:focus-visible > div > span {
   transform: rotate(45deg);
 }
@@ -1184,7 +1051,7 @@ header.site-header {
 .craving-surprise-button > strong {
   font-size: 38px;
   line-height: 1.05;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
 }
 .craving-surprise-button > span {
   font-size: 17px;
@@ -1196,8 +1063,10 @@ header.site-header {
   right: 25px;
   transition: transform 0.2s;
 }
-.craving-surprise-button:hover > svg:last-child {
-  transform: translate(4px, -4px);
+@media (hover: hover) and (pointer: fine) {
+  .craving-surprise-button:hover > svg:last-child {
+    transform: translate(4px, -4px);
+  }
 }
 .craving-feature-bottom {
   margin-top: 55px;
@@ -1236,7 +1105,7 @@ header.site-header {
   font-size: clamp(60px, 6.7vw, 95px);
   font-weight: 800;
   line-height: 0.98;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.04em;
 }
 .locations .section-heading h2 > em {
   font-size: 1.16em;
@@ -1390,7 +1259,7 @@ footer.personal-footer {
 .footer-main h2 {
   font-size: clamp(80px, 11vw, 157px);
   line-height: 0.9;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.04em;
   font-weight: 800;
 }
 .footer-main h2 > em {
@@ -1486,7 +1355,7 @@ footer.personal-footer {
   font-family: var(--sans);
   font-size: 37px;
   font-weight: 800;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   line-height: 1.05;
   color: #f4efe7;
 }
@@ -1643,7 +1512,7 @@ footer.personal-footer {
   font-weight: 800;
   font-size: clamp(53px, 7vw, 96px);
   line-height: 1.02;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.04em;
 }
 .menu-section .eyebrow {
   color: #431f28;
@@ -1708,7 +1577,7 @@ footer.personal-footer {
   border: 0;
   border-radius: 0;
 }
-.menu-section .dish-heading > h3 {
+.menu-section .dish-heading > h2 {
   font-family: var(--sans);
   font-size: 24px;
   font-weight: 700;
@@ -1762,7 +1631,7 @@ footer.personal-footer {
   font-weight: 800;
   font-size: 40px;
   color: #431f28;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
 }
 .menu-section .empty p {
   color: #514942;
@@ -1784,7 +1653,7 @@ footer.personal-footer {
   font-family: var(--sans);
   font-size: clamp(48px, 6vw, 80px);
   font-weight: 800;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
   line-height: 1;
 }
 .taste-explorer .eyebrow,
@@ -1818,7 +1687,7 @@ footer.personal-footer {
   font-family: var(--sans);
   font-weight: 700;
   font-size: 36px;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   line-height: 1.1;
 }
 .taste-story > p,
@@ -1861,7 +1730,7 @@ footer.personal-footer {
 .dish-dialog-copy > h2 {
   font-family: var(--sans);
   font-weight: 800;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
 }
 .comparison-grid > article {
   background: #25191e;
@@ -1905,12 +1774,12 @@ footer.personal-footer {
 .detail h1 {
   font-family: var(--sans);
   font-weight: 800;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
 }
 .detail-heading p {
   color: #cbbdb0;
 }
-.detail .dish-heading h3 {
+.detail .dish-heading h2 {
   font-family: var(--sans);
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -1919,36 +1788,22 @@ footer.personal-footer {
   border-radius: 0;
 }
 /* One motion language: readable from the first frame, once per section entry. */
-.hero-name {
-  animation: hero-enter 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.personal-hero-intro,
-.personal-hero-description {
-  animation: hero-enter 0.65s 0.08s both;
-}
-.personal-hero-art {
-  animation: hero-enter 0.75s 0.16s both;
-}
-.personal-hero-actions {
-  animation: hero-enter 0.65s 0.24s both;
-}
 .has-revealed {
-  animation: section-enter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: none;
 }
 .portfolio-logo-strip.has-revealed > a,
 .craving-feature-grid.has-revealed > button {
-  animation: section-enter 0.55s both;
-  animation-delay: calc(var(--reveal-order, 0) * 45ms);
+  animation: none;
 }
 .finder-content {
   animation: finder-question 0.2s ease-out;
 }
 .menu-section {
-  animation: section-enter 0.35s ease-out;
+  animation: section-enter 0.18s ease-out;
 }
 @keyframes hero-enter {
   from {
-    opacity: 0.65;
+    opacity: 1;
     transform: translateY(17px);
   }
   to {
@@ -1958,7 +1813,7 @@ footer.personal-footer {
 }
 @keyframes section-enter {
   from {
-    opacity: 0.7;
+    opacity: 1;
     transform: translateY(22px);
   }
   to {
@@ -1968,23 +1823,12 @@ footer.personal-footer {
 }
 @keyframes finder-question {
   from {
-    opacity: 0.72;
+    opacity: 1;
     transform: translateX(8px);
   }
   to {
     opacity: 1;
     transform: translateX(0);
-  }
-}
-@media (min-width: 1600px) {
-  .hero-name {
-    font-size: 166px;
-  }
-  .personal-hero-art {
-    padding-left: 50px;
-  }
-  .personal-hero-layout {
-    gap: 48px;
   }
 }
 @media (max-width: 1200px) {
@@ -2003,41 +1847,6 @@ footer.personal-footer {
   }
   .site-header .wordmark {
     font-size: 19px;
-  }
-  .personal-hero-layout {
-    gap: 25px;
-  }
-  .personal-hero-art {
-    min-height: 530px;
-    padding-left: 25px;
-  }
-  .hero-dish-sushi {
-    width: 205px;
-    height: 184px;
-    left: -15px;
-    bottom: 32px;
-  }
-  .hero-dish-sushi > img {
-    height: 135px;
-  }
-  .hero-dish-chicken {
-    width: 125px;
-    height: 125px;
-    right: -5px;
-  }
-  .hero-art-word {
-    font-size: 22px;
-  }
-  .hero-art-word > em {
-    font-size: 39px;
-  }
-  .personal-hero-description {
-    font-size: 16px;
-  }
-  .personal-hero-actions > .button {
-    font-size: 15px;
-    padding: 15px 18px;
-    gap: 15px;
   }
   .introduction-layout {
     gap: 58px;
@@ -2182,54 +1991,6 @@ footer.personal-footer {
   }
   .site-header .wordmark {
     font-size: 22px;
-  }
-  .personal-hero-layout {
-    gap: 25px;
-    padding-top: 44px;
-  }
-  .hero-name {
-    font-size: clamp(80px, 10.7vw, 115px);
-  }
-  .personal-hero-intro {
-    font-size: 23px;
-  }
-  .personal-hero-art {
-    min-height: 470px;
-    padding: 0 0 85px 12px;
-  }
-  .hero-portrait {
-    margin-right: 14px;
-  }
-  .hero-dish-sushi {
-    width: 185px;
-    height: 167px;
-    left: -5px;
-    bottom: 29px;
-  }
-  .hero-dish-sushi > img {
-    height: 120px;
-  }
-  .hero-dish-chicken {
-    width: 105px;
-    height: 105px;
-    right: -7px;
-    top: -13px;
-  }
-  .hero-art-word {
-    font-size: 20px;
-  }
-  .hero-art-word > em {
-    font-size: 33px;
-  }
-  .personal-hero-description .desktop-break {
-    display: none;
-  }
-  .personal-hero-actions {
-    gap: 12px;
-  }
-  .personal-hero-actions > .button {
-    font-size: 15px;
-    padding: 14px 16px;
   }
   .personal-introduction {
     padding-top: 85px;
@@ -2471,78 +2232,6 @@ footer.personal-footer {
   :root {
     --side: 30px;
     --nav-height: 82px;
-  }
-  .personal-hero-layout {
-    grid-template-columns: 1fr;
-    gap: 36px;
-    padding-top: 35px;
-    padding-bottom: 35px;
-  }
-  .hero-name {
-    font-size: clamp(100px, 17vw, 145px);
-    letter-spacing: -0.07em;
-    max-width: 90%;
-  }
-  .personal-hero-copy {
-    max-width: 100%;
-  }
-  .personal-hero-intro {
-    font-size: 27px;
-  }
-  .personal-hero-description {
-    font-size: 17px;
-    max-width: 470px;
-  }
-  .personal-hero-actions {
-    gap: 16px;
-  }
-  .personal-hero-actions > .button {
-    font-size: 16px;
-    padding: 16px 23px;
-  }
-  .personal-hero-art {
-    width: 84%;
-    max-width: 530px;
-    min-height: 0;
-    padding: 0 0 93px 35px;
-    justify-self: end;
-    margin-right: 15px;
-  }
-  .hero-portrait {
-    max-width: 390px;
-    margin-left: auto;
-    margin-right: 14px;
-  }
-  .hero-portrait .portrait-frame > img {
-    aspect-ratio: 1/1.12;
-  }
-  .hero-dish-sushi {
-    left: -12px;
-    bottom: 28px;
-    width: 215px;
-    height: 188px;
-  }
-  .hero-dish-sushi > img {
-    height: 140px;
-  }
-  .hero-dish-chicken {
-    width: 118px;
-    height: 118px;
-    right: -4px;
-    top: -20px;
-  }
-  .hero-art-word {
-    font-size: 23px;
-    right: 0;
-  }
-  .hero-art-word > em {
-    font-size: 39px;
-  }
-  .personal-hero-bottom {
-    font-size: 14px;
-  }
-  .personal-hero-bottom > a {
-    gap: 10px;
   }
   .personal-introduction {
     padding-top: 70px;
@@ -2946,7 +2635,7 @@ footer.personal-footer {
   .menu-section .section-heading h1 {
     font-size: clamp(50px, 7vw, 70px);
   }
-  .menu-section .dish-heading > h3 {
+  .menu-section .dish-heading > h2 {
     font-size: 23px;
   }
   .menu-section .price {
@@ -3014,127 +2703,6 @@ footer.personal-footer {
     font-size: 16px;
     margin-top: 10px;
   }
-  .personal-hero {
-    padding-top: 21px;
-  }
-  .hero-kicker {
-    font-size: 12px;
-    gap: 20px;
-    align-items: flex-start;
-    line-height: 1.7;
-  }
-  .hero-kicker > span:last-child {
-    max-width: 105px;
-    text-align: right;
-  }
-  .personal-hero-layout {
-    padding: 30px 0 23px;
-    gap: 38px;
-  }
-  .hero-name {
-    font-size: clamp(67px, 18.1vw, 105px);
-    line-height: 0.93;
-    letter-spacing: -0.075em;
-    margin-bottom: 26px;
-    max-width: 100%;
-  }
-  .personal-hero-intro {
-    font-size: 24px;
-    line-height: 1.4;
-    letter-spacing: -0.04em;
-    margin-bottom: 18px;
-  }
-  .personal-hero-description {
-    font-size: 16px;
-    line-height: 1.8;
-    margin-bottom: 27px;
-    max-width: 340px;
-  }
-  .personal-hero-actions {
-    display: flex;
-    align-items: stretch;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .personal-hero-actions > .button {
-    width: 100%;
-    font-size: 16px;
-    min-height: 54px;
-    justify-content: space-between;
-    padding: 15px 19px;
-  }
-  .personal-hero-art {
-    width: 92%;
-    max-width: 360px;
-    min-height: 0;
-    margin: 2px 0 0 auto;
-    padding: 0 0 88px 15px;
-  }
-  .hero-portrait {
-    margin: 0 9px 0 17px;
-    max-width: 300px;
-  }
-  .hero-portrait > span {
-    display: none;
-    font-size: 7px;
-    letter-spacing: 0.08em;
-    right: -17px;
-    top: 7px;
-  }
-  .hero-portrait .portrait-frame > img {
-    aspect-ratio: 1/1.13;
-  }
-  .hero-dish-sushi {
-    width: 158px;
-    height: 148px;
-    left: -11px;
-    bottom: 23px;
-    padding: 7px;
-    transform: rotate(-5deg);
-  }
-  .hero-dish-sushi > img {
-    height: 102px;
-  }
-  .hero-dish-sushi > span {
-    font-size: 12px;
-    padding: 9px 3px 0;
-    line-height: 1.1;
-  }
-  .hero-dish-chicken {
-    width: 97px;
-    height: 97px;
-    top: -16px;
-    right: -3px;
-    border-width: 5px;
-  }
-  .hero-art-word {
-    font-size: 17px;
-    right: 4px;
-    bottom: 1px;
-    line-height: 1.1;
-  }
-  .hero-art-word > em {
-    font-size: 31px;
-  }
-  .personal-hero-bottom {
-    gap: 18px;
-    font-size: 12px;
-    align-items: center;
-    padding: 19px 0;
-  }
-  .personal-hero-bottom > a {
-    font-size: 12px;
-    gap: 8px;
-    line-height: 1.5;
-  }
-  .personal-hero-bottom > a > svg {
-    width: 15px;
-  }
-  .personal-hero-bottom > a:last-child {
-    max-width: 165px;
-    text-align: right;
-    justify-content: flex-end;
-  }
   .personal-introduction {
     padding-top: 61px;
   }
@@ -3144,7 +2712,7 @@ footer.personal-footer {
   .introduction-copy > h2 {
     font-size: clamp(49px, 12.3vw, 66px);
     line-height: 1;
-    letter-spacing: -0.065em;
+    letter-spacing: -0.04em;
     margin-bottom: 26px;
   }
   .introduction-copy > p {
@@ -3228,7 +2796,7 @@ footer.personal-footer {
   .gallery-heading > h2 {
     font-size: clamp(42px, 10.8vw, 60px);
     line-height: 1.02;
-    letter-spacing: -0.065em;
+    letter-spacing: -0.04em;
   }
   .gallery-heading > h2 > em {
     font-size: 1.02em;
@@ -3287,7 +2855,7 @@ footer.personal-footer {
   }
   .project-heading > h3 {
     font-size: clamp(28px, 8.8vw, 40px);
-    letter-spacing: -0.05em;
+    letter-spacing: -0.04em;
   }
   .project-heading > .logo {
     width: 53px;
@@ -3356,7 +2924,7 @@ footer.personal-footer {
   .exploration-heading > h2 {
     font-size: clamp(39px, 9.7vw, 57px);
     line-height: 1.04;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.04em;
   }
   .exploration-heading > h2 > em {
     white-space: normal;
@@ -3373,7 +2941,7 @@ footer.personal-footer {
     font-size: 28px;
     min-height: 85px;
     gap: 13px;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.04em;
     padding-block: 18px;
   }
   .brand-accordion-control > .logo {
@@ -3460,7 +3028,7 @@ footer.personal-footer {
   .craving-feature-heading > h2 {
     font-size: clamp(47px, 12.2vw, 67px);
     line-height: 0.97;
-    letter-spacing: -0.065em;
+    letter-spacing: -0.04em;
   }
   .craving-feature-heading > h2 > em {
     font-size: 1.26em;
@@ -3555,7 +3123,7 @@ footer.personal-footer {
   .locations .section-heading h2 {
     font-size: clamp(48px, 12.4vw, 66px);
     line-height: 0.98;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.04em;
   }
   .locations .section-heading h2 > em {
     font-size: 1.21em;
@@ -3637,7 +3205,7 @@ footer.personal-footer {
   .footer-main h2 {
     font-size: clamp(65px, 17vw, 100px);
     line-height: 0.91;
-    letter-spacing: -0.07em;
+    letter-spacing: -0.04em;
   }
   .footer-main h2 > em {
     font-size: 1.06em;
@@ -3738,7 +3306,7 @@ footer.personal-footer {
   .menu-mode-switch > button {
     font-size: 15px;
   }
-  .menu-section .dish-heading > h3 {
+  .menu-section .dish-heading > h2 {
     font-size: 24px;
     line-height: 1.25;
   }
@@ -3804,43 +3372,6 @@ footer.personal-footer {
   }
   .site-nav-inner {
     gap: 9px;
-  }
-  .hero-kicker {
-    font-size: 11px;
-    gap: 15px;
-  }
-  .hero-name {
-    font-size: 62px;
-    letter-spacing: -0.075em;
-  }
-  .personal-hero-intro {
-    font-size: 22px;
-  }
-  .personal-hero-art {
-    width: 95%;
-    padding-left: 7px;
-    margin-right: 0;
-  }
-  .hero-dish-sushi {
-    width: 140px;
-    height: 133px;
-    left: -3px;
-  }
-  .hero-dish-sushi > img {
-    height: 90px;
-  }
-  .hero-dish-chicken {
-    width: 84px;
-    height: 84px;
-    right: -1px;
-    top: -10px;
-  }
-  .hero-art-word {
-    font-size: 16px;
-    right: 0;
-  }
-  .hero-art-word > em {
-    font-size: 28px;
   }
   .introduction-copy > h2 {
     font-size: 48px;
@@ -3970,13 +3501,677 @@ footer.personal-footer {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .has-revealed,
-  .hero-name,
-  .personal-hero-art,
-  .personal-hero-intro,
-  .personal-hero-description,
-  .personal-hero-actions {
+  .has-revealed {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+/* Personal masthead: name spans the page; portrait and kitchens share one frame. */
+.personal-hero {
+  overflow: clip;
+  padding: 30px 0 0;
+}
+.hero-name {
+  font-size: clamp(60px, 11.3vw, 168px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--cream);
+  margin: 0 0 32px;
+  animation: hero-enter 560ms var(--ease-ui) both;
+}
+.hero-name > span {
+  color: inherit;
+}
+.personal-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 84px);
+  padding: 0 0 35px;
+}
+.personal-hero-copy {
+  min-width: 0;
+  max-width: 530px;
+}
+.personal-hero-intro {
+  color: var(--cream);
+  font-size: clamp(25px, 2.6vw, 36px);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  margin: 0 0 20px;
+  animation: hero-enter 500ms 60ms var(--ease-ui) both;
+}
+.personal-hero-description {
+  color: #c6bfb7;
+  font-size: 17px;
+  line-height: 1.8;
+  max-width: 44ch;
+  margin: 0 0 30px;
+  animation: hero-enter 500ms 90ms var(--ease-ui) both;
+}
+.personal-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  animation: hero-enter 450ms 180ms var(--ease-ui) both;
+}
+.hero-finder-action {
+  background: transparent;
+  border: 1px solid #b19782;
+  color: var(--cream);
+}
+.personal-hero-art {
+  position: relative;
+  width: 100%;
+  max-width: 570px;
+  height: clamp(360px, 28vw, 420px);
+  margin-left: auto;
+  padding: 0 18px 0 0;
+  animation: portrait-enter 650ms 110ms var(--ease-ui) both;
+}
+.hero-portrait {
+  position: relative;
+  width: 67%;
+  max-width: 355px;
+  height: 100%;
+  margin: 0 14px 0 auto;
+}
+.hero-portrait .portrait-frame {
+  height: 100%;
+  margin: 0;
+}
+.hero-portrait .portrait-frame > img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: 48% 42%;
+  filter: grayscale(1);
+}
+.hero-dish {
+  position: absolute;
+  overflow: hidden;
+  cursor: zoom-in;
+  padding: 0;
+  box-shadow: 0 15px 35px #0003;
+}
+.hero-dish > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hero-dish-sushi {
+  width: 45%;
+  max-width: 235px;
+  height: auto;
+  aspect-ratio: 1.2;
+  left: 0;
+  bottom: 8px;
+  padding: 8px;
+  background: var(--copper);
+  transform: rotate(-4deg);
+}
+.hero-dish-sushi > img {
+  height: calc(100% - 31px);
+  background: #111;
+}
+.hero-dish-sushi > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 3px 0;
+  color: #111;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.hero-dish-chicken {
+  right: 0;
+  top: -8px;
+  width: 27%;
+  max-width: 144px;
+  aspect-ratio: 1;
+  border: 6px solid #111;
+  background: #111;
+  transform: rotate(5deg);
+}
+.hero-dish-chicken > img {
+  object-fit: cover;
+}
+.hero-dish-chicken > span {
+  display: none;
+}
+.personal-hero-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid #665342;
+  padding: 15px 0;
+  color: #cbbfb3;
+  font-size: 14px;
+}
+.personal-hero-bottom > a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@keyframes portrait-enter {
+  from {
+    opacity: 1;
+    clip-path: inset(0 0 6% 0);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1050px) {
+  .personal-hero {
+    padding-top: 24px;
+  }
+  .personal-hero-layout {
+    gap: 30px;
+  }
+  .personal-hero-intro {
+    font-size: 26px;
+  }
+  .personal-hero-description {
+    font-size: 16px;
+    margin-bottom: 24px;
+  }
+  .personal-hero-actions {
+    gap: 12px;
+  }
+  .personal-hero-actions > .button {
+    font-size: 15px;
+    gap: 12px;
+    padding: 14px 17px;
+  }
+  .personal-hero-art {
+    height: 350px;
+    padding-right: 8px;
+  }
+}
+@media (max-width: 800px) {
+  .hero-name {
+    font-size: 11.1vw;
+    margin-bottom: 29px;
+  }
+  .personal-hero-intro {
+    font-size: 24px;
+  }
+  .personal-hero-layout {
+    gap: 25px;
+    padding-bottom: 27px;
+  }
+  .personal-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .personal-hero-actions > .button {
+    justify-content: space-between;
+    min-height: 52px;
+  }
+  .personal-hero-art {
+    height: 335px;
+  }
+  .hero-portrait {
+    width: 80%;
+    margin-right: 8px;
+  }
+  .hero-dish-sushi {
+    width: 51%;
+  }
+  .hero-dish-chicken {
+    width: 31%;
+    top: -8px;
+    right: -4px;
+    border-width: 4px;
+  }
+}
+@media (max-width: 600px) {
+  .personal-hero {
+    padding-top: 23px;
+  }
+  .hero-name {
+    font-size: clamp(58px, 16vw, 86px);
+    line-height: 0.95;
+    white-space: normal;
+    margin-bottom: 24px;
+  }
+  .hero-name > span {
+    display: block;
+  }
+  .personal-hero-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(125px, 0.85fr);
+    gap: 21px 17px;
+    padding-bottom: 25px;
+  }
+  .personal-hero-copy {
+    display: contents;
+  }
+  .personal-hero-intro {
+    grid-area: 1 / 1 / 2 / 2;
+    font-size: clamp(19px, 5.2vw, 25px);
+    line-height: 1.38;
+    margin: 0;
+  }
+  .personal-hero-description {
+    grid-area: 2 / 1 / 3 / 3;
+    max-width: 42ch;
+    font-size: 16px;
+    line-height: 1.75;
+    margin: 0;
+  }
+  .personal-hero-actions {
+    grid-area: 3 / 1 / 4 / 3;
+    gap: 11px;
+  }
+  .personal-hero-actions > .button {
+    min-height: 54px;
+    padding: 15px 19px;
+    font-size: 16px;
+  }
+  .personal-hero-art {
+    grid-area: 1 / 2 / 2 / 3;
+    width: 100%;
+    height: 178px;
+    padding: 0;
+    margin: 0;
+  }
+  .hero-portrait {
+    width: 88%;
+    height: 168px;
+    margin: 0 0 0 auto;
+  }
+  .hero-dish-sushi {
+    width: 87px;
+    height: 77px;
+    left: -10px;
+    bottom: 0;
+    padding: 4px;
+    transform: rotate(-4deg);
+  }
+  .hero-dish-sushi > img {
+    height: calc(100% - 20px);
+  }
+  .hero-dish-sushi > span {
+    font-size: 10px;
+    line-height: 1;
+    padding: 5px 2px 0;
+  }
+  .hero-dish-sushi > span > svg {
+    width: 13px;
+    height: 13px;
+  }
+  .hero-dish-chicken {
+    display: none;
+  }
+  .personal-hero-bottom {
+    font-size: 12px;
+    padding: 9px 0;
+    gap: 14px;
+  }
+  .personal-hero-bottom > a {
+    gap: 8px;
+    line-height: 1.5;
+  }
+  .personal-hero-bottom > a > svg {
+    width: 15px;
+    height: 15px;
+  }
+  .personal-hero-bottom > a:last-child {
+    text-align: right;
+  }
+}
+@media (max-width: 360px) {
+  .personal-hero {
+    padding-top: 20px;
+  }
+  .hero-name {
+    font-size: 58px;
+    margin-bottom: 23px;
+  }
+  .personal-hero-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(118px, 0.85fr);
+    gap: 19px 13px;
+  }
+  .personal-hero-art {
+    height: 169px;
+  }
+  .hero-portrait {
+    height: 160px;
+  }
+  .hero-dish-sushi {
+    width: 78px;
+    height: 70px;
+    left: -7px;
+  }
+  .personal-hero-intro {
+    font-size: 19px;
+  }
+}
+/* Shared craft: readable at rest and during motion, with explicit input feedback. */
+:root {
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ui: 200ms;
+  --motion-press: 140ms;
+  --focus-ink: #ffdfbf;
+  color-scheme: dark;
+  scrollbar-gutter: stable;
+}
+.theme-cream,
+.menu-section {
+  --focus-ink: #431f28;
+  color-scheme: light;
+}
+::selection {
+  background: #bc8056;
+  color: #111;
+}
+input,
+select {
+  accent-color: #bc8056;
+  caret-color: currentColor;
+}
+h1,
+h2 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+.price,
+.finder-total,
+.result-count,
+.branch small {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 3px solid var(--focus-ink);
+  outline-offset: 5px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+.site-header .compare-toggle,
+.site-header .icon-button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.site-header nav > a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.finder-wordmark {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #f4efe7;
+  margin-bottom: 20px;
+}
+.finder-step-label {
+  display: none;
+}
+.accordion-previews > button > span {
+  font-size: 16px;
+}
+.brand-accordion-content {
+  transition:
+    grid-template-rows 240ms var(--ease-ui),
+    visibility 240ms;
+}
+.brand-accordion-item.is-open > .brand-accordion-content {
+  transition:
+    grid-template-rows 240ms var(--ease-ui),
+    visibility 0ms;
+}
+.finder-content {
+  animation: none;
+}
+.finder-dialog {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.button,
+.nav-finder,
+.icon-button,
+.craving-photo-button,
+.craving-surprise-button,
+.choices > button {
+  transition:
+    transform var(--motion-press) var(--ease-ui),
+    background-color var(--motion-ui) ease,
+    border-color var(--motion-ui) ease,
+    color var(--motion-ui) ease;
+}
+.button:active:not(:disabled),
+.nav-finder:active,
+.icon-button:active,
+.craving-photo-button:active,
+.craving-surprise-button:active,
+.choices > button:active {
+  transform: scale(0.98);
+}
+.branch-select:active,
+.brand-accordion-control:active,
+.accordion-previews > button:active {
+  background: #bc805619;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-finder-action:hover {
+    background: #38261e;
+  }
+  .personal-hero-bottom > a:hover {
+    color: #fff;
+  }
+  .button:hover {
+    transform: translateY(-2px);
+  }
+}
+html[data-input-method="keyboard"]
+  :is(
+    button,
+    .button,
+    .text-link,
+    .hero-name,
+    .personal-hero-intro,
+    .personal-hero-description,
+    .personal-hero-art,
+    .personal-hero-actions,
+    .has-revealed,
+    .menu-section,
+    .brand-accordion-content,
+    .accordion-toggle,
+    .project-photo > img,
+    .craving-photo-button > div > img
+  ),
+html[data-input-method="keyboard"] :is(.button, .text-link) svg,
+html[data-input-method="keyboard"] .site-header nav > a::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-input-method="keyboard"] {
+  scroll-behavior: auto !important;
+}
+@media (max-width: 600px) {
+  .finder-dialog {
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .site-header nav.expanded {
+    max-height: calc(100dvh - var(--nav-height));
+    overflow-y: auto;
+    padding-bottom: max(25px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .personal-hero-art {
+    clip-path: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Short screens keep the question and choices usable above the reserved actions. */
+@media (max-height: 600px) {
+  .finder-dialog[open] {
+    width: min(100vw, 1080px);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 auto;
+    padding: 12px 22px;
+  }
+  .finder-heading {
+    min-height: 44px;
+    margin-bottom: 0;
+    padding-bottom: 6px;
+  }
+  .finder-heading > span {
+    font-size: 17px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .finder-total {
+    font-size: 12px;
+  }
+  .finder-step-label {
+    display: inline;
+    font-size: 12px;
+    color: #f4efe7;
+    font-weight: 500;
+  }
+  .finder-dialog .progress {
+    display: none;
+  }
+  .finder-content {
+    padding: 12px 3px 12px 0;
+  }
+  .finder-content h2 {
+    font-size: 26px;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .finder-content > p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .finder-content .cravings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .finder-content .cravings button {
+    min-height: 150px;
+    padding-bottom: 8px;
+    gap: 6px;
+  }
+  .finder-content .cravings button > img {
+    height: 82px;
+  }
+  .finder-content .cravings button > span {
+    font-size: 16px;
+  }
+  .finder-content .cravings .craving-caption {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .finder-summary {
+    padding: 8px 0;
+  }
+  .compact-summary > summary {
+    min-height: 30px;
+    font-size: 13px;
+  }
+  .compact-summary[open] .summary-edit {
+    max-height: 90px;
+    overflow-y: auto;
+  }
+  .finder-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0 0;
+  }
+  .finder-actions > .button {
+    min-height: 44px;
+    width: auto;
+    max-width: none;
+    padding: 10px 16px;
+    font-size: 15px;
+  }
+  .finder-actions > .secondary {
+    grid-area: 1 / 1 / 2 / 2;
+  }
+  .finder-actions > .primary {
+    grid-area: 1 / 3 / 2 / 4;
+  }
+  .finder-actions > .finder-skip {
+    grid-area: 1 / 2 / 2 / 3;
+    order: 0;
+    font-size: 14px;
+    min-height: 44px;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button:hover,
+  .button:active:not(:disabled),
+  .nav-finder:active,
+  .icon-button:active,
+  .craving-photo-button:active,
+  .craving-surprise-button:active,
+  .choices > button:active {
+    transform: none;
+  }
+  .project-photo:hover > img,
+  .project-photo:focus-visible > img,
+  .accordion-desktop-photo:hover > img,
+  .accordion-desktop-photo:focus-visible > img,
+  .craving-photo-button:hover > div > img,
+  .craving-photo-button:focus-visible > div > img {
+    transform: none;
+  }
+}
+
+/* One photographic progression carries the story; utility content stays still. */
+.gallery-heading.has-revealed,
+.exploration-heading.has-revealed,
+.craving-feature-heading.has-revealed {
+  animation: heading-arrive 420ms var(--ease-ui) both;
+}
+@keyframes heading-arrive {
+  from {
+    opacity: 1;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+html[data-input-method="keyboard"] .introduction-main,
+html[data-input-method="keyboard"] .introduction-main > img {
+  transform: none !important;
+}
+html[data-input-method="keyboard"] .introduction-small {
+  transform: rotate(7deg) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-heading.has-revealed,
+  .exploration-heading.has-revealed,
+  .craving-feature-heading.has-revealed {
+    animation: none;
   }
 }

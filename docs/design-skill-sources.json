@@ -1,0 +1,51 @@
+[
+  {
+    "name": "Emil Kowalski",
+    "repository": "https://github.com/emilkowalski/skills",
+    "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+    "instructions": "https://github.com/emilkowalski/skills/blob/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/emil-design-eng/SKILL.md",
+    "application": "Applied: interaction feedback, motion, and restrained timing."
+  },
+  {
+    "name": "Taste Skill",
+    "repository": "https://github.com/leonxlnx/taste-skill",
+    "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+    "instructions": "https://github.com/leonxlnx/taste-skill/blob/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill/SKILL.md",
+    "application": "Read; full kit not applied because its prescribed layouts, random dealing, and caption rules conflict with the written portfolio brief."
+  },
+  {
+    "name": "Impeccable",
+    "repository": "https://github.com/pbakaus/impeccable",
+    "commit": "d0a9235405a0e7878f6dc674679806d580fd5d8e",
+    "instructions": "https://github.com/pbakaus/impeccable/blob/d0a9235405a0e7878f6dc674679806d580fd5d8e/.agents/skills/impeccable/SKILL.md",
+    "application": "Applied: polish within the established visual world, typography, accessibility, and responsive craft."
+  },
+  {
+    "name": "design.how (Design Mom source supplied by user)",
+    "repository": "https://github.com/arla6ka/design.how",
+    "commit": "1ce5304466db2ba47a7a7524603e86df77c702bd",
+    "instructions": "https://github.com/arla6ka/design.how/blob/1ce5304466db2ba47a7a7524603e86df77c702bd/skills/ui-review/SKILL.md",
+    "application": "Applied: criterion-based rendered UI review and input-response measurements; no design-system migration."
+  },
+  {
+    "name": "Dimensional Drawing",
+    "repository": "https://github.com/enesozturk/dimensional-drawing",
+    "commit": "5c457437c8c83524308aad3b7443e81adcc13153",
+    "instructions": "https://github.com/enesozturk/dimensional-drawing/blob/5c457437c8c83524308aad3b7443e81adcc13153/skills/dimensional-drawing/SKILL.md",
+    "application": "Read; dimensional/specification drawing sheets do not fit the live hospitality portfolio."
+  },
+  {
+    "name": "OIL UI",
+    "repository": "https://github.com/oil-oil/oil-ui",
+    "commit": "f0febcebb4cefc11069c53bc895c11cb75960f5d",
+    "instructions": "https://github.com/oil-oil/oil-ui/blob/f0febcebb4cefc11069c53bc895c11cb75960f5d/SKILL.md",
+    "application": "Applied: one visual direction, hierarchy, one photographic scroll story, screenshot refinement and independent visual/UX review."
+  },
+  {
+    "name": "Stageshow",
+    "repository": "https://github.com/benjitaylor/skills",
+    "commit": "299140fafd08df55a9c234e610c3f64af3f45531",
+    "instructions": "https://github.com/benjitaylor/skills/blob/299140fafd08df55a9c234e610c3f64af3f45531/stageshow/SKILL.md",
+    "application": "Read; faux-product demonstrations do not fit a factual personal hospitality portfolio."
+  }
+]
