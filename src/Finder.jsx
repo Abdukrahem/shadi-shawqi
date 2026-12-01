@@ -1,18 +1,9 @@
-import React, { useEffect, useRef, useMemo } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  MapPin,
-  LocateFixed,
-  Globe2,
-  X,
-} from "lucide-react";
+import React, { useLayoutEffect, useRef } from "react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Globe2, LocateFixed, MapPin } from "lucide-react";
 import { branches, byId, cravings } from "./data";
-import { matchesCraving, preferenceGroups } from "./menuRoles";
+import { preferenceGroups } from "./menuRoles";
 import { FoodImage } from "./Portfolio";
 import { cravingMedia } from "./cravingMedia";
-import { findMatches } from "./matching";
 
 export const emptyAnswers = () => ({
   cravings: [],
@@ -21,510 +12,201 @@ export const emptyAnswers = () => ({
   branch: "",
   locationMode: "all",
 });
+
 const steps = [
-  { id: 0, label: "Craving" },
-  { id: 1, label: "Preferences" },
-  { id: 2, label: "Budget" },
-  { id: 3, label: "Location" },
+  { title: "What are you craving?", label: "Craving", description: "Choose one or more kinds of food." },
+  { title: "How do you like it?", label: "Preferences", description: "Choose what you prefer to see first." },
+  { title: "What’s your budget?", label: "Budget", description: "Set the maximum original delivery-menu price per dish, before fees." },
+  { title: "Where would you like to eat?", label: "Location", description: "Choose which locations to include." },
 ];
 
-export default function Finder({
-  open,
-  onClose,
-  step,
-  setStep,
-  answers,
-  setAnswers,
-  dishes,
-  onResults,
-  position,
-  onLocate,
-  geoStatus,
-}) {
-  const dialog = useRef(null),
-    lastFocus = useRef(null),
-    question = useRef(null),
-    questionAnimation = useRef(null),
-    previousStep = useRef(step);
-  const groups = preferenceGroups(dishes, answers.cravings);
-  const activeSteps = steps.filter((s) => s.id !== 1 || groups.length);
-  const currentIndex = activeSteps.findIndex((s) => s.id === step);
-  const move = (direction) =>
-    setStep(
-      activeSteps[
-        Math.max(0, Math.min(activeSteps.length - 1, currentIndex + direction))
-      ].id,
-    );
-  useEffect(() => {
-    if (open) {
-      lastFocus.current = document.activeElement;
-      dialog.current.showModal();
-      dialog.current.querySelector("button")?.focus();
-    } else if (dialog.current?.open) {
-      dialog.current.close();
-      if (
-        lastFocus.current?.isConnected &&
-        lastFocus.current.getClientRects().length
-      )
-        lastFocus.current.focus();
-      else {
-        const fallback = [
-          document.querySelector(".nav-finder"),
-          document.querySelector(".mobile-toggle"),
-        ].find((el) => el?.getClientRects().length);
-        fallback?.focus();
-      }
-    }
-  }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = overflow;
-    };
-  }, [open]);
-  useEffect(() => {
-    if (open) {
-      dialog.current.scrollTop = 0;
-      if (question.current?.parentElement)
-        question.current.parentElement.scrollTop = 0;
-      question.current?.focus({ preventScroll: true });
-    }
-  }, [step, open]);
-  useEffect(() => {
-    const previous = previousStep.current;
-    previousStep.current = step;
-    questionAnimation.current?.cancel();
-    if (
-      !open ||
-      matchMedia("(prefers-reduced-motion:reduce)").matches ||
-      document.documentElement.dataset.inputMethod === "keyboard"
-    )
-      return;
-    const content = question.current?.parentElement;
-    if (!content?.animate) return;
-    questionAnimation.current = content.animate(
-      [
-        {
-          opacity: 1,
-          transform: `translateX(${step < previous ? -10 : 10}px)`,
-        },
-        { opacity: 1, transform: "translateX(0)" },
-      ],
-      { duration: 180, easing: "cubic-bezier(.23,1,.32,1)" },
-    );
-    return () => questionAnimation.current?.cancel();
-  }, [step, open]);
-  const trap = (e) => {
-    if (e.key !== "Tab") return;
-    const items = [
-      ...dialog.current.querySelectorAll(
-        'button:not(:disabled),a[href],input,select,[tabindex="0"]',
-      ),
-    ].filter((el) => el.getClientRects().length);
-    const first = items[0],
-      last = items.at(-1);
-    if (
-      e.shiftKey &&
-      (document.activeElement === first ||
-        document.activeElement === question.current)
-    ) {
-      e.preventDefault();
-      last?.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first?.focus();
-    }
-  };
-  const setCraving = (c) =>
-    setAnswers((a) => ({
-      ...a,
-      cravings: a.cravings.includes(c)
-        ? a.cravings.filter((v) => v !== c)
-        : [...a.cravings, c],
-      preferences: [],
-    }));
-  const setPreference = (group, value) =>
-    setAnswers((a) => ({
-      ...a,
-      preferences:
-        value === null
-          ? a.preferences.filter((v) => !group.values.includes(v))
-          : a.preferences.includes(value)
-            ? a.preferences.filter((v) => v !== value)
-            : [
-                ...a.preferences.filter(
-                  (v) => group.id === "protein" || !group.values.includes(v),
-                ),
-                value,
-              ],
-    }));
-  const mode = answers.locationMode || (answers.branch ? "branch" : "all");
-  const liveCount = useMemo(
-    () =>
-      findMatches(
-        dishes,
-        { ...answers, branch: mode === "branch" ? answers.branch : "" },
-        byId,
-        branches,
-      ).length,
-    [dishes, answers, mode],
-  );
-  const titles = {
-    0: "What are you craving?",
-    1: "How do you like it?",
-    2: "What’s your budget?",
-    3: "Where would you like to eat?",
-  };
-  const descriptions = {
-    0: "Choose one or more flavours to explore.",
-    1: "Pick what you enjoy, or keep an open mind.",
-    2: "Maximum original price per dish, in AED.",
-    3: "Explore every kitchen, look nearby, or pick a branch.",
-  };
-  const summary = [
-    {
-      id: 0,
-      label: answers.cravings.join(" + ") || "Surprise me",
-      aria: "Edit craving",
-    },
-    ...(groups.length
-      ? [
-          {
-            id: 1,
-            label: answers.preferences.join(", ") || "No preference",
-            aria: "Edit preferences",
-          },
-        ]
-      : []),
-    {
-      id: 2,
-      label:
-        answers.budget !== "" ? `Up to AED ${answers.budget}` : "Any budget",
-      aria: "Edit budget",
-    },
-    {
-      id: 3,
-      label:
-        mode === "branch" && answers.branch
-          ? `${byId[branches.find((b) => b.id === answers.branch).restaurantId].name} · ${branches.find((b) => b.id === answers.branch).area}`
-          : mode === "nearby"
-            ? "Near me"
-            : "All locations",
-      aria: "Edit location",
-    },
-  ];
+function Choice({ children, chosen, onClick }) {
   return (
-    <dialog
-      ref={dialog}
-      className="finder-dialog"
-      aria-label="SS Menu Finder"
-      onKeyDown={trap}
-      onCancel={onClose}
-    >
-      <div className="finder-heading">
-        <span>
-          SS Menu Finder{" "}
-          <small className="finder-total" role="status">
-            {liveCount} dishes
-          </small>
-          <small className="finder-step-label">
-            Step {currentIndex + 1}/{activeSteps.length}
-          </small>
-        </span>
-        <button
-          className="icon-button"
-          aria-label="Close finder"
-          onClick={onClose}
-        >
-          <X />
-        </button>
-      </div>
-      <div
-        className="progress"
-        aria-label={`Step ${currentIndex + 1} of ${activeSteps.length}`}
-      >
-        {activeSteps.map((s, i) => (
-          <button
-            key={s.id}
-            onClick={() => setStep(s.id)}
-            aria-current={s.id === step ? "step" : undefined}
-          >
-            <span>{i < currentIndex ? <Check size={16} /> : i + 1}</span>
-            <small>{s.label}</small>
-          </button>
-        ))}
-      </div>
-      <div className="finder-content">
-        <h2 ref={question} tabIndex={-1}>
-          {titles[step]}
-        </h2>
-        <p>{descriptions[step]}</p>
-        {step === 0 && (
-          <>
-            <div className="choices cravings">
-              {cravings.map((c) => {
-                const media = cravingMedia[c];
-                const d = dishes.find((d) => d.id === media.dishId);
-                const chosen = answers.cravings.includes(c);
-                return (
-                  <button
-                    key={c}
-                    data-illustration-dish-id={d.id}
-                    aria-label={c}
-                    className={chosen ? "chosen" : ""}
-                    aria-pressed={chosen}
-                    onClick={() => setCraving(c)}
-                  >
-                    <FoodImage dish={d} />
-                    <span>{c}</span>
-                    <small className="craving-caption">{media.caption}</small>
-                    {chosen && <Check className="choice-check" size={22} />}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              className={`surprise-choice ${answers.cravings.length ? "" : "chosen"}`}
-              aria-pressed={!answers.cravings.length}
-              onClick={() =>
-                setAnswers((a) => ({ ...a, cravings: [], preferences: [] }))
-              }
-            >
-              Surprise me <span>A few meals from different kitchens</span>
-              {!answers.cravings.length && <Check size={20} />}
-            </button>
-          </>
-        )}
-        {step === 1 && (
-          <div className="preference-groups">
-            {groups.map((group) => (
-              <fieldset key={group.id}>
-                <legend>{group.label}</legend>
-                <div className="choices preferences">
-                  {group.values.map((value) => (
-                    <button
-                      key={value}
-                      aria-pressed={answers.preferences.includes(value)}
-                      className={
-                        answers.preferences.includes(value) ? "chosen" : ""
-                      }
-                      onClick={() => setPreference(group, value)}
-                    >
-                      {value[0].toUpperCase() + value.slice(1)}
-                      {answers.preferences.includes(value) && (
-                        <Check size={18} />
-                      )}
-                    </button>
-                  ))}
-                  <button
-                    aria-pressed={
-                      !group.values.some((v) => answers.preferences.includes(v))
-                    }
-                    className={
-                      !group.values.some((v) => answers.preferences.includes(v))
-                        ? "chosen"
-                        : ""
-                    }
-                    onClick={() => setPreference(group, null)}
-                  >
-                    No preference
-                  </button>
-                </div>
-              </fieldset>
-            ))}
-          </div>
-        )}
-        {step === 2 && (
-          <>
-            <div className="choices budgets">
-              {["", 25, 50, 75, 100, 150].map((v) => (
-                <button
-                  key={v}
-                  aria-pressed={String(answers.budget) === String(v)}
-                  className={
-                    String(answers.budget) === String(v) ? "chosen" : ""
-                  }
-                  onClick={() => setAnswers((a) => ({ ...a, budget: v }))}
-                >
-                  {v ? (
-                    <>
-                      Up to <strong>AED {v}</strong>
-                    </>
-                  ) : (
-                    <strong>Any budget</strong>
-                  )}
-                  {String(answers.budget) === String(v) && <Check size={18} />}
-                </button>
-              ))}
-            </div>
-            <label className="custom-budget">
-              Or enter a maximum price
-              <input
-                aria-label="Custom maximum price per dish"
-                type="number"
-                min="0"
-                step="1"
-                value={answers.budget}
-                placeholder="Any budget"
-                onChange={(e) =>
-                  setAnswers((a) => ({ ...a, budget: e.target.value }))
-                }
-              />
-            </label>
-            <p className="quiet">
-              Per dish, before delivery fees. This is not a total meal budget.
-            </p>
-          </>
-        )}
-        {step === 3 && (
-          <>
-            <div className="location-choices">
-              {[
-                {
-                  id: "all",
-                  title: "All locations",
-                  description: "Explore the whole portfolio",
-                  Icon: Globe2,
-                },
-                {
-                  id: "nearby",
-                  title: "Near me",
-                  description: position
-                    ? "Reuse my location"
-                    : "Use my current location",
-                  Icon: LocateFixed,
-                },
-                {
-                  id: "branch",
-                  title: "Choose a branch",
-                  description: "Pick a place you have in mind",
-                  Icon: MapPin,
-                },
-              ].map(({ id, title, description, Icon }) => (
-                <button
-                  key={id}
-                  aria-pressed={mode === id}
-                  className={mode === id ? "chosen" : ""}
-                  onClick={() => {
-                    setAnswers((a) => ({
-                      ...a,
-                      locationMode: id,
-                      branch: id === "branch" ? a.branch : "",
-                    }));
-                    if (id === "nearby") onLocate();
-                  }}
-                >
-                  <Icon size={26} />
-                  <span>
-                    <strong>{title}</strong>
-                    <small>{description}</small>
-                  </span>
-                  {mode === id && <Check size={20} />}
-                </button>
-              ))}
-            </div>
-            {mode === "branch" && (
-              <fieldset className="branch-choices">
-                <legend>Select a branch</legend>
-                {branches.map((b) => (
-                  <button
-                    key={b.id}
-                    aria-label={`${byId[b.restaurantId].name} ${b.area}`}
-                    className={answers.branch === b.id ? "chosen" : ""}
-                    aria-pressed={answers.branch === b.id}
-                    onClick={() => setAnswers((a) => ({ ...a, branch: b.id }))}
-                  >
-                    <span>
-                      {byId[b.restaurantId].name}
-                      <small>{b.area}</small>
-                    </span>
-                    {answers.branch === b.id && <Check size={20} />}
-                  </button>
-                ))}
-              </fieldset>
-            )}
-            {mode === "nearby" && (
-              <div className="finder-geo-status">
-                <p role="status">{geoStatus}</p>
-                {!position && (
-                  <button className="text-link" onClick={onLocate}>
-                    Try location again
-                  </button>
-                )}
-                <small>
-                  Location stays in this session. Distances are approximate
-                  straight-line distances.
-                </small>
-              </div>
-            )}
-            {mode === "branch" && answers.branch === "fruitmania-al-ain" && (
-              <p className="availability-note">
-                The supplied FruitMania menu is from Abu Dhabi. Al Ain menu
-                availability is unconfirmed.
-              </p>
-            )}
-          </>
-        )}
-      </div>
-      <details className="finder-summary compact-summary">
-        <summary>
-          <span>
-            {answers.cravings.join(" + ") || "Surprise me"} ·{" "}
-            {answers.budget !== ""
-              ? `Up to AED ${answers.budget}`
-              : "Any budget"}
-          </span>
-          <span>Edit choices</span>
-        </summary>
-        <div className="summary-edit">
-          {summary.map((s) => (
-            <button
-              key={s.id}
-              aria-label={s.aria}
-              onClick={() => setStep(s.id)}
-            >
-              {s.label}
-            </button>
+    <button className="answer-choice" aria-pressed={chosen} onClick={onClick}>
+      <span>{children}</span>
+      {chosen && <Check size={18} aria-hidden="true" />}
+    </button>
+  );
+}
+
+export default function Finder({ step, setStep, answers, setAnswers, dishes, onResults, returnTo, position, onLocate, status, pending }) {
+  const workspace = useRef(null);
+  const heading = useRef(null);
+  const question = useRef(null);
+  const previousStep = useRef(step);
+  const groups = preferenceGroups(dishes, answers.cravings);
+  const order = groups.length ? [0, 1, 2, 3] : [0, 2, 3];
+  const current = Math.max(0, order.indexOf(step));
+  const activeStep = order[current];
+  const mode = answers.locationMode;
+  const selectedBranch = branches.find((branch) => branch.id === answers.branch);
+  const budgetLabel = answers.budget === "" ? "Any budget" : `Up to AED ${answers.budget}`;
+  const locationLabel = mode === "branch" && selectedBranch
+    ? `${byId[selectedBranch.restaurantId].name} · ${selectedBranch.area}`
+    : mode === "nearby" ? "Near me" : "All locations";
+  const incomplete = activeStep === 3 && ((mode === "branch" && !selectedBranch) || (mode === "nearby" && pending));
+
+  useLayoutEffect(() => {
+    const previous = previousStep.current;
+    previousStep.current = activeStep;
+    workspace.current.scrollIntoView({ block: "start" });
+    heading.current.focus({ preventScroll: true });
+    if (previous === activeStep || document.documentElement.dataset.inputMethod === "keyboard" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = question.current.animate?.(
+      [{ opacity: 0.84, transform: `translateX(${activeStep < previous ? -12 : 12}px)` }, { opacity: 1, transform: "translateX(0)" }],
+      { duration: 190, easing: "cubic-bezier(.23,1,.32,1)" },
+    );
+    return () => animation?.cancel();
+  }, [activeStep]);
+
+  const setAnswer = (key, value) => setAnswers((previous) => ({ ...previous, [key]: value }));
+  const setCraving = (craving) => setAnswers((previous) => ({
+    ...previous,
+    cravings: previous.cravings.includes(craving) ? previous.cravings.filter((c) => c !== craving) : [...previous.cravings, craving],
+    preferences: [],
+  }));
+  const setPreference = (group, value) => setAnswers((previous) => {
+    const rest = previous.preferences.filter((item) => !group.values.includes(item));
+    if (!value) return { ...previous, preferences: rest };
+    if (previous.preferences.includes(value)) {
+      return { ...previous, preferences: previous.preferences.filter((item) => item !== value) };
+    }
+    return { ...previous, preferences: [...(group.id === "protein" ? previous.preferences : rest), value] };
+  });
+
+  const summary = [
+    answers.cravings.join(", ") || "Surprise me",
+    answers.preferences.join(", ") || "No preference",
+    budgetLabel,
+    locationLabel,
+  ];
+
+  return (
+    <section className="finder-workspace theme-cream" ref={workspace} aria-labelledby="finder-question">
+      <div className="finder-wrap">
+        <div className="finder-heading">
+          <a className="text-link" href={returnTo}><ArrowLeft size={18} /> {returnTo === "#menu/matches" ? "Back to matches" : "Back to portfolio"}</a>
+          <strong>SS Menu Finder</strong>
+        </div>
+        <ol className="finder-progress" aria-label={`Step ${current + 1} of ${order.length}`}>
+          {order.map((index, i) => (
+            <li key={index}>
+              <button type="button" aria-current={i === current ? "step" : undefined} className={i <= current ? "reached" : ""} onClick={() => setStep(index)}>
+                <span>{i < current ? <Check size={15} aria-hidden="true" /> : i + 1}</span>
+                {steps[index].label}
+              </button>
+            </li>
           ))}
-          <button
-            className="text-link"
-            onClick={() => {
-              setAnswers(emptyAnswers());
-              setStep(0);
-            }}
-          >
-            Start again
+        </ol>
+        <div className="finder-question" ref={question}>
+          <h1 id="finder-question" tabIndex={-1} ref={heading}>{steps[activeStep].title}</h1>
+          <p className="question-description">{steps[activeStep].description}</p>
+          {activeStep === 0 && (
+            <>
+              <div className="finder-cravings" role="group" aria-label="Cravings">
+                {cravings.map((craving) => {
+                  const dish = dishes.find((d) => d.id === cravingMedia[craving].dishId);
+                  const chosen = answers.cravings.includes(craving);
+                  return (
+                    <button type="button" key={craving} aria-pressed={chosen} data-illustration-dish-id={dish.id} onClick={() => setCraving(craving)}>
+                      <FoodImage dish={dish} decorative />
+                      <span>{craving} {chosen && <Check size={18} aria-hidden="true" />}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="surprise-option">
+                <Choice chosen={!answers.cravings.length} onClick={() => setAnswers((previous) => ({ ...previous, cravings: [], preferences: [] }))}>Surprise me</Choice>
+              </div>
+            </>
+          )}
+          {activeStep === 1 && (
+            <div className="preference-groups">
+              {groups.map((group) => (
+                <fieldset key={group.id}>
+                  <legend>{group.label}</legend>
+                  <div className="preference-options">
+                    <Choice chosen={!group.values.some((value) => answers.preferences.includes(value))} onClick={() => setPreference(group, null)}>No preference</Choice>
+                    {group.values.map((value) => (
+                      <Choice key={value} chosen={answers.preferences.includes(value)} onClick={() => setPreference(group, value)}>
+                        {value.charAt(0).toUpperCase() + value.slice(1)}
+                      </Choice>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          )}
+          {activeStep === 2 && (
+            <>
+              <div className="budget-options" role="group" aria-label="Maximum price per dish">
+                {["", 25, 50, 75, 100, 150].map((budget) => (
+                  <Choice key={budget} chosen={String(answers.budget) === String(budget)} onClick={() => setAnswer("budget", budget)}>
+                    {budget ? <>Up to <strong>AED {budget}</strong></> : <strong>Any budget</strong>}
+                  </Choice>
+                ))}
+              </div>
+              <label className="custom-budget">
+                Custom maximum price per dish
+                <span><strong>AED</strong><input aria-label="Custom maximum price per dish" type="number" min="0" step="0.01" inputMode="decimal" value={answers.budget} placeholder="Any budget" onChange={(event) => setAnswer("budget", event.target.value === "" ? "" : Math.max(0, Number(event.target.value)))} /></span>
+              </label>
+            </>
+          )}
+          {activeStep === 3 && (
+            <>
+              <div className="location-options" role="group" aria-label="Location options">
+                {[
+                  ["all", "All locations", Globe2],
+                  ["nearby", "Near me", LocateFixed],
+                  ["branch", "Choose a branch", MapPin],
+                ].map(([id, label, Icon]) => (
+                  <Choice key={id} chosen={mode === id} onClick={() => { setAnswer("locationMode", id); if (id === "nearby") onLocate(); }}>
+                    <Icon size={20} aria-hidden="true" /> <strong>{label}</strong>
+                  </Choice>
+                ))}
+              </div>
+              {mode === "branch" && (
+                <div className="branch-choice">
+                  <label>
+                    Branch
+                    <select value={answers.branch} onChange={(event) => setAnswer("branch", event.target.value)}>
+                      <option value="">Select a branch</option>
+                      {branches.map((branch) => <option key={branch.id} value={branch.id}>{byId[branch.restaurantId].name} · {branch.area}</option>)}
+                    </select>
+                  </label>
+                  {selectedBranch?.id === "fruitmania-al-ain" && <p>The supplied FruitMania menu is for Abu Dhabi. Al Ain availability is unconfirmed.</p>}
+                </div>
+              )}
+              {mode === "nearby" && (
+                <div className="finder-geo-status">
+                  <p role="status">{status}</p>
+                  {!position && !pending && <button className="text-link" onClick={onLocate}>Try location again</button>}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+        <details className="finder-summary">
+          <summary>
+            <span>{summary[0]} · {budgetLabel}</span>
+            <span>Edit answers <ChevronDown size={16} /></span>
+          </summary>
+          <div className="summary-edit">
+            {order.map((index) => <button key={index} className="text-link" aria-label={`Edit ${steps[index].label.toLowerCase()}`} onClick={() => setStep(index)}>{summary[index]}</button>)}
+            <button className="text-link" onClick={() => { setAnswers(emptyAnswers()); setStep(0); }}>Start again</button>
+          </div>
+        </details>
+        <div className="finder-actions">
+          {current ? (
+            <button className="button secondary" onClick={() => setStep(order[current - 1])}><ArrowLeft size={19} /> Back</button>
+          ) : (
+            <a className="button secondary" href={returnTo}><ArrowLeft size={19} /> Back</a>
+          )}
+          <button className="button primary" disabled={incomplete} onClick={() => activeStep === 3 ? onResults() : setStep(order[current + 1])}>
+            {activeStep < 3 ? "Continue" : mode === "nearby" && !position && !pending ? "Show matches in all locations" : "Show my matches"} <ArrowRight size={19} />
           </button>
         </div>
-      </details>
-      <div className="finder-actions">
-        <button
-          className="button secondary"
-          onClick={() => (currentIndex ? move(-1) : onClose())}
-        >
-          <ArrowLeft size={18} />
-          {currentIndex ? "Back" : "Close"}
-        </button>
-        {step < 3 && (
-          <button className="text-link finder-skip" onClick={onResults}>
-            See dishes now <ArrowRight size={16} />
-          </button>
-        )}
-        <button
-          className="button primary"
-          disabled={step === 3 && mode === "branch" && !answers.branch}
-          onClick={() => (step === 3 ? onResults() : move(1))}
-        >
-          {step === 3
-            ? mode === "nearby" && !position
-              ? "Show matches in all locations"
-              : "Show my matches"
-            : "Continue"}
-          <ArrowRight size={18} />
-        </button>
       </div>
-    </dialog>
+    </section>
   );
 }

@@ -1,0 +1,59 @@
+.menu-section { padding: clamp(26px, 4.5vw, 64px) 0 var(--section-pad); min-height: 65vh; }
+.menu-back { color: var(--burgundy); }
+.menu-heading { margin: 18px 0 28px; }
+.menu-heading .display-title { font-size: clamp(3rem, 7.2vw, 6.8rem); text-wrap: initial; }
+.menu-heading .logo { width: 56px; height: 56px; margin-bottom: 14px; }
+.menu-heading p { font-size: .95rem; margin-top: 14px; }
+.menu-heading > button { flex: none; }
+.menu-section .filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.filters label { display: grid; gap: 6px; min-width: 0; font-size: .875rem; font-weight: 800; }
+.filters input, .filters select { font-weight: 600; }
+.result-summary { display: flex; flex-wrap: wrap; gap: 0 22px; border-block: 1px solid var(--line); padding-block: 3px; }
+.result-summary .text-link { color: var(--burgundy); text-decoration: underline; text-underline-offset: .19em; }
+.result-count { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; min-height: 60px; color: var(--muted); font-size: .875rem; font-weight: 700; }
+.catalogue-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; }
+.dish-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 16px; }
+.dish-card { min-width: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.dish-photo { display: block; position: relative; overflow: clip; width: 100%; aspect-ratio: 1.6; background: #eaddd1; }
+.dish-photo > img, .dish-photo > .intentional-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dish-photo > img[src*="fruitmania-"] { object-fit: contain; }
+.explore-hint { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 37px; height: 37px; background: var(--ink); color: var(--ivory); border-radius: 50%; transition: background-color .18s ease; }
+@media (hover: hover) and (pointer: fine) { .dish-photo:hover .explore-hint { background: var(--burgundy); } }
+.dish-body { display: flex; flex-direction: column; align-items: start; flex: 1; padding-top: 13px; gap: 8px; }
+.dish-restaurant { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 800; color: var(--muted); }
+.dish-restaurant .logo { width: 29px; height: 29px; }
+.dish-heading { width: 100%; display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.dish-heading h2 { font-weight: 800; line-height: 1.19; font-size: clamp(1.15rem, 2vw, 1.63rem); overflow-wrap: anywhere; }
+.price { color: var(--copper-light); font-weight: 800; line-height: 1.4; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.menu-section .price { color: var(--burgundy); white-space: nowrap; }
+.match, .dish-distance, .dish-details, .card-branch { font-size: .884rem; }
+.dish-details summary { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; cursor: pointer; font-weight: 800; }
+.dish-details[open] summary svg { transform: rotate(180deg); }
+.dish-details p + p { margin-top: 6px; }
+.card-branch { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.card-branch select { width: auto; }
+.dish-card .card-links { margin-top: auto; color: var(--burgundy); }
+.load-more { display: flex; width: fit-content; margin: 28px auto 0; }
+.empty { padding: clamp(22px, 4vw, 52px); background: var(--surface); border-block: 1px solid var(--line); }
+.empty h2, .empty h3 { font-size: clamp(1.65rem, 3.25vw, 2.9rem); }
+.empty p { margin: 12px 0 18px; }
+.empty-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.menu-section .compare-toggle { color: var(--burgundy); background: var(--surface); border-color: var(--line); }
+.menu-section .select-dish { color: var(--burgundy); border-color: var(--line); background: var(--surface); }
+
+@media (max-width: 900px) {
+  .dish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu-section .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .dish-grid { grid-template-columns: minmax(0, 1fr); gap: 25px; }
+  .dish-heading h2 { font-size: 1.38rem; }
+  .menu-section .filters { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .catalogue-tools { column-gap: 9px; }
+}

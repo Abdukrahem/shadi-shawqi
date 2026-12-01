@@ -1,282 +1,173 @@
-import React, { useState } from "react";
-import {
-  ArrowUpRight,
-  ChevronDown,
-  SlidersHorizontal,
-  ArrowRight,
-  Utensils,
-} from "lucide-react";
-import { restaurants, branches, byId } from "./data";
+import React, { useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, SlidersHorizontal } from "lucide-react";
+import { branches, byId, restaurants } from "./data";
+import { distance, findMatches, matchDishes } from "./matching";
 import { FoodImage, Logo, priceLabel, dishTitle } from "./Portfolio";
-import {
-  SelectDishButton,
-  ExploreDishButton,
-  CompareButton,
-} from "./DiscoveryPanels";
+import { SelectDishButton, ExploreDishButton, CompareButton } from "./DiscoveryPanels";
 
-export function DishCard({ dish, reason }) {
-  const r = byId[dish.restaurantId];
-  const eligible = branches.filter((b) => dish.branchIds?.includes(b.id));
-  const locations = branches.filter((b) => b.restaurantId === r.id);
+function DishCard({ dish, answers, position }) {
+  const restaurant = byId[dish.restaurantId];
+  const eligible = branches.filter((branch) => dish.branchIds?.includes(branch.id));
+  const restaurantBranches = branches.filter((branch) => branch.restaurantId === restaurant.id);
+  const options = answers?.branch
+    ? eligible.filter((branch) => answers.branch === branch.id)
+    : answers && eligible.length ? eligible : restaurantBranches;
   const [chosen, setChosen] = useState("");
-  const branch =
-    locations.find((b) => b.id === chosen) || eligible[0] || locations[0];
+  const nearest = position && answers?.locationMode === "nearby"
+    ? options.filter((branch) => branch.coordinates).sort((a, b) => distance(position, a.coordinates) - distance(position, b.coordinates))[0]
+    : null;
+  const branch = options.find((b) => b.id === chosen) || nearest || options[0];
+
   return (
     <article className="dish-card" data-role={dish.role} data-dish-id={dish.id}>
       <ExploreDishButton dish={dish} className="dish-photo">
         <FoodImage dish={dish} />
-        <span className="explore-hint">
-          Explore dish <ArrowUpRight size={17} />
-        </span>
+        <span className="explore-hint" aria-hidden="true"><ArrowUpRight size={19} /></span>
       </ExploreDishButton>
       <div className="dish-body">
-        <div className="dish-card-top">
-          <div className="dish-restaurant">
-            <Logo id={r.id} />
-            <span>{r.name}</span>
-          </div>
-          <SelectDishButton dish={dish} />
-        </div>
+        <div className="dish-restaurant"><Logo id={restaurant.id} /> {restaurant.name}</div>
         <div className="dish-heading">
           <h2>{dishTitle(dish)}</h2>
           <span className="price">{priceLabel(dish)}</span>
         </div>
-        {reason && <p className="match">{dish.reason}</p>}
-        {(dish.description || dishTitle(dish) !== dish.name) && (
+        {answers && <p className="match">{dish.reason}</p>}
+        {dish.distance != null && <p className="dish-distance">Approx. {dish.distance.toFixed(1)} km straight-line</p>}
+        {!answers && (dish.description || dishTitle(dish) !== dish.name) && (
           <details className="dish-details">
-            <summary>
-              About this dish <ChevronDown size={16} />
-            </summary>
+            <summary>About this dish <ChevronDown size={16} /></summary>
             {dish.description && <p>{dish.description}</p>}
-            {dishTitle(dish) !== dish.name && (
-              <p className="source-label">Menu label: {dish.name}</p>
-            )}
+            {dishTitle(dish) !== dish.name && <p className="source-label">Menu label: {dish.name}</p>}
           </details>
         )}
-        <div className="dish-secondary">
-          <span>
-            {eligible.length
-              ? `${eligible.map((b) => b.area).join(" · ")} menu`
-              : "Confirm availability with the branch"}
-          </span>
-          {dish.distance !== null && dish.distance !== undefined && (
-            <span>Approx. {dish.distance.toFixed(1)} km away</span>
-          )}
-        </div>
-        {locations.length > 1 && (
+        {!answers && options.length > 1 && (
           <label className="card-branch">
-            <span>Directions to</span>
-            <select
-              aria-label={`${dish.name} directions branch`}
-              value={branch.id}
-              onChange={(e) => setChosen(e.target.value)}
-            >
-              {locations.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.area}
-                </option>
-              ))}
+            Directions to
+            <select value={branch.id} onChange={(event) => setChosen(event.target.value)}>
+              {options.map((b) => <option key={b.id} value={b.id}>{b.area}</option>)}
             </select>
           </label>
         )}
-        {branch.id === "fruitmania-al-ain" && (
-          <small className="availability-note">
-            Al Ain menu availability is unconfirmed.
-          </small>
-        )}
+        {branch?.id === "fruitmania-al-ain" && <p className="branch-note">Al Ain menu availability is unconfirmed.</p>}
         <div className="card-links">
-          <a href={r.menu} target="_blank" rel="noreferrer">
-            View menu <ArrowUpRight size={17} />
-          </a>
-          <a href={branch.directions} target="_blank" rel="noreferrer">
-            Get directions <ArrowUpRight size={17} />
-          </a>
+          <a href={restaurant.menu} target="_blank" rel="noreferrer">View menu <ArrowUpRight size={16} /></a>
+          {branch && <a href={branch.directions} target="_blank" rel="noreferrer" title={`Get directions to ${restaurant.name}, ${branch.area}`}>Get directions <ArrowUpRight size={16} /></a>}
+          {!answers && <SelectDishButton dish={dish} />}
         </div>
       </div>
     </article>
   );
 }
 
-export default function MenuSection({
-  dishes,
-  results,
-  guided,
-  filters,
-  update,
-  limit,
-  setLimit,
-  onEdit,
-  onBrowse,
-  onClear,
-}) {
-  const filterLabels = [
-    ...(filters.cravings || []),
-    ...(filters.preferences || []),
-    filters.budget !== undefined && filters.budget !== ""
-      ? `Up to AED ${filters.budget} per dish`
-      : "Any budget",
-    filters.branch
-      ? `${byId[branches.find((b) => b.id === filters.branch).restaurantId].name} · ${branches.find((b) => b.id === filters.branch).area}`
-      : filters.locationMode === "nearby"
-        ? "Near me"
-        : "All locations",
-  ];
+export default function MenuSection({ dishes, initialRestaurant, answers, position, onEdit, onStart }) {
+  const [filters, setFilters] = useState({ restaurant: initialRestaurant });
+  const [limit, setLimit] = useState(answers ? 6 : 24);
+  const guided = Boolean(answers);
+  const restaurant = byId[filters.restaurant];
+  const current = branches.find((branch) => branch.id === answers?.branch);
+  const results = useMemo(() => guided
+    ? findMatches(dishes, { ...answers, location: answers.locationMode === "nearby" ? position : null }, byId, branches)
+    : matchDishes(dishes, filters, byId, branches),
+  [answers, dishes, filters, guided, position]);
+  const categories = useMemo(() => [...new Set(dishes
+    .filter((dish) => !filters.restaurant || dish.restaurantId === filters.restaurant)
+    .map((dish) => dish.category))].sort(), [dishes, filters.restaurant]);
+
+  const update = (key, value) => {
+    setFilters((f) => ({ ...f, ...(key === "restaurant" ? { category: "" } : {}), [key]: value }));
+    setLimit(24);
+  };
+  const clearFilters = () => { setFilters({ restaurant: initialRestaurant }); setLimit(24); };
+
   return (
-    <section
-      className={`section menu-section ${guided ? "guided-results" : ""}`}
-    >
-      <div className="menu-mode-switch" aria-label="Menu experience">
-        <button aria-pressed={guided} onClick={() => onEdit(0)}>
-          Your matches
-        </button>
-        <button aria-pressed={!guided} onClick={() => onBrowse()}>
-          Browse all dishes
-        </button>
-      </div>
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">SS Menu Finder</p>
-          <h1>{guided ? "Your matches." : "Browse all dishes."}</h1>
-          <p>
-            {guided
-              ? filters.cravings?.length
-                ? "A few dishes for what you’re craving."
-                : "A few meals from across the portfolio."
-              : "Every dish, with room to explore."}
-          </p>
+    <section className={`menu-section theme-cream${guided ? " guided-results" : ""}`} aria-labelledby="menus-title">
+      <div className="site-wrap">
+        <a className="text-link menu-back" href={guided ? "#finder" : "#restaurants"}>
+          <ArrowLeft size={18} /> {guided ? "SS Menu Finder" : "All restaurants"}
+        </a>
+        <div className="section-intro menu-heading">
+          <div>
+            {restaurant && <Logo key={restaurant.id} id={restaurant.id} />}
+            <h1 className="display-title" tabIndex={-1} id="menus-title">
+              {guided ? "Your matches." : restaurant ? `${restaurant.name} menu` : "Browse the menus."}
+            </h1>
+            <p>Original delivery-menu prices. Prices and availability may vary by branch or platform.</p>
+          </div>
+          {guided ? (
+            <button className="button secondary" onClick={() => onEdit(0)}>Change answers <SlidersHorizontal size={18} /></button>
+          ) : (
+            <button className="button secondary" onClick={() => onStart()}>SS Menu Finder <ArrowRight size={18} /></button>
+          )}
         </div>
-        <button className="button secondary" onClick={() => onEdit(0)}>
-          {guided ? "Change answers" : "Find my matches"}{" "}
-          <SlidersHorizontal size={18} />
-        </button>
-      </div>
-      {guided ? (
-        <div className="summary">
-          {filterLabels.map((s, i) => (
-            <span key={i}>{s}</span>
-          ))}
+        {guided ? (
+          <div className="result-summary" aria-label="Your answers">
+            <button className="text-link" onClick={() => onEdit(0)} aria-label="Change craving">{answers.cravings.join(", ") || "Surprise me"}</button>
+            {answers.preferences.length > 0 && <button className="text-link" onClick={() => onEdit(1)} aria-label="Change preferences">{answers.preferences.join(", ")}</button>}
+            <button className="text-link" onClick={() => onEdit(2)} aria-label="Adjust budget">{answers.budget === "" ? "Any budget" : `Up to AED ${answers.budget} per dish`}</button>
+            <button className="text-link" onClick={() => onEdit(3)} aria-label="Change location">{current ? `${byId[current.restaurantId].name} · ${current.area}` : answers.locationMode === "nearby" ? "Near me" : "All locations"}</button>
+          </div>
+        ) : (
+          <div className="filters">
+            <label>
+              Search dishes
+              <input type="search" placeholder="Dish, flavour or restaurant" value={filters.query || ""} onChange={(event) => update("query", event.target.value)} />
+            </label>
+            <label>
+              Restaurant
+              <select value={filters.restaurant || ""} onChange={(event) => update("restaurant", event.target.value)}>
+                <option value="">All restaurants</option>
+                {restaurants.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </label>
+            <label>
+              Category
+              <select value={filters.category || ""} onChange={(event) => update("category", event.target.value)}>
+                <option value="">All categories</option>
+                {categories.map((category) => <option key={category}>{category}</option>)}
+              </select>
+            </label>
+            <label>
+              Maximum AED per dish
+              <input type="number" min="0" step="0.01" placeholder="Any budget" value={filters.budget ?? ""} onChange={(event) => update("budget", event.target.value)} />
+            </label>
+          </div>
+        )}
+        <div className="result-count">
+          <span role="status">{guided ? `${Math.min(limit, results.length)} of ${results.length} matches` : `${results.length} dishes`}</span>
+          {guided ? (
+            <a className="text-link" href="#menu">Browse all dishes <ArrowUpRight size={16} /></a>
+          ) : (
+            <div className="catalogue-tools">
+              {restaurant && <a className="text-link" href={restaurant.menu} target="_blank" rel="noreferrer">View source menu <ArrowUpRight size={16} /></a>}
+              <CompareButton />
+              <button className="text-link" onClick={clearFilters}>Clear filters</button>
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="filters">
-          <label className="search">
-            <span>Search</span>
-            <input
-              aria-label="Search dishes"
-              placeholder="Dish, flavour or restaurant"
-              value={filters.query || ""}
-              onChange={(e) => update("query", e.target.value)}
-            />
-          </label>
-          <label>
-            <span>Restaurant</span>
-            <select
-              value={filters.restaurant || ""}
-              onChange={(e) => update("restaurant", e.target.value)}
-            >
-              <option value="">All restaurants</option>
-              {restaurants.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>Category</span>
-            <select
-              value={filters.category || ""}
-              onChange={(e) => update("category", e.target.value)}
-            >
-              <option value="">All categories</option>
-              {[...new Set(dishes.map((d) => d.category))].sort().map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>Maximum AED per dish</span>
-            <input
-              type="number"
-              min="0"
-              placeholder="Any budget"
-              value={filters.budget ?? ""}
-              onChange={(e) => update("budget", e.target.value)}
-            />
-          </label>
-        </div>
-      )}
-      <div className="result-count">
-        <span role="status">
-          {guided
-            ? `${Math.min(limit, results.length)} of ${results.length} matches`
-            : `${results.length} dishes`}
-        </span>
-        <CompareButton />
-        {!guided && (
-          <button className="text-link" onClick={onClear}>
-            Clear filters
-          </button>
+        {results.length ? (
+          <>
+            <div className="dish-grid">
+              {results.slice(0, limit).map((dish) => <DishCard key={dish.id} dish={dish} answers={answers} position={position} />)}
+            </div>
+            {limit < results.length && <button className="button secondary load-more" onClick={() => setLimit((value) => value + (guided ? 6 : 24))}>{guided ? "See more matches" : "See more dishes"} <ChevronDown size={18} /></button>}
+          </>
+        ) : (
+          <div className="empty">
+            <h2>{guided ? "No matches for these answers." : "No dishes match these filters."}</h2>
+            <p>{current?.id === "fruitmania-al-ain"
+              ? "Al Ain menu availability is unconfirmed. You can view the Abu Dhabi menu by changing the location."
+              : guided && current ? "Try another branch, a different craving or a higher budget."
+              : guided ? "Try a different craving or adjust your maximum price per dish."
+              : "Change your search or clear the filters to see more dishes."}</p>
+            {guided ? (
+              <div className="empty-actions">
+                <button className="button primary" onClick={() => onEdit(2)}>Adjust budget</button>
+                <button className="button secondary" onClick={() => onEdit(0)}>Change craving</button>
+                <button className="button secondary" onClick={() => onEdit(3)}>Change location</button>
+              </div>
+            ) : <button className="button primary" onClick={clearFilters}>Clear filters</button>}
+          </div>
         )}
       </div>
-      {results.length ? (
-        <>
-          <div className="dish-grid">
-            {results.slice(0, limit).map((d) => (
-              <DishCard key={d.id} dish={d} reason={guided} />
-            ))}
-          </div>
-          {limit < results.length && (
-            <button
-              className="button secondary load-more"
-              onClick={() => setLimit((v) => v + (guided ? 6 : 24))}
-            >
-              {guided ? "See more matches" : "See more dishes"}{" "}
-              <ChevronDown size={18} />
-            </button>
-          )}
-        </>
-      ) : (
-        <div className="empty">
-          <Utensils size={32} />
-          <h2>No matches this time.</h2>
-          <p>
-            {filters.branch
-              ? "No matching dishes have confirmed menu availability at this branch. Try another location or adjust your answers."
-              : "No dishes match your craving and budget. Change an answer to explore another option."}
-          </p>
-          <div className="empty-actions">
-            {guided ? (
-              <>
-                <button className="button primary" onClick={() => onEdit(2)}>
-                  Adjust budget
-                </button>
-                <button className="button secondary" onClick={() => onEdit(0)}>
-                  Change craving
-                </button>
-                <button className="button secondary" onClick={() => onEdit(3)}>
-                  Change location
-                </button>
-              </>
-            ) : (
-              <button className="button primary" onClick={onClear}>
-                Clear filters
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-      <p className="price-note">
-        Original delivery-menu prices. Prices and availability may vary by
-        branch or platform.
-      </p>
-      {guided && (
-        <div className="browse-prompt">
-          <p>Still curious? Explore the full collection.</p>
-          <button className="text-link" onClick={() => onBrowse()}>
-            Browse all dishes <ArrowRight size={18} />
-          </button>
-        </div>
-      )}
     </section>
   );
 }

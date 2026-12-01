@@ -1,7 +1,35 @@
-import React,{useState} from 'react';
-import {byId} from './data';
-// Keep portion names in the title; show delivery-platform ingredient labels in details.
-export const dishTitle=d=>d.name.replace(/\s*\[+\s*contains?[^\]]*\]?/gi,'').replace(/\s+contains?\s*:?.*$/i,'').replace(/\s*\[$/,'').trim();
-export const priceLabel=d=>d.originalPriceAED===null?'Check menu':`AED ${d.originalPriceAED.toFixed(2).replace('.00','')}`;
-export function Logo({id}){const [failed,setFailed]=useState(false);return failed?<span className="logo-text" style={{color:byId[id].color}}>{byId[id].name}</span>:<img className={`logo ${id==='jaj-makeena'?'jaj-logo':''}`} src={`./assets/${id}-logo.${id==='jaj-makeena'?'jpg':'webp'}`} alt={`${byId[id].name} logo`} width="64" height="64" loading="lazy" onError={()=>setFailed(true)}/>;}
-export function FoodImage({dish,className='',decorative=false}){const [failed,setFailed]=useState('');return dish?.imagePath&&failed!==dish.imagePath?<img className={className} src={dish.imagePath} alt={decorative?'':dish.name} width="600" height="480" loading="lazy" onError={()=>setFailed(dish.imagePath)}/>:<div className="intentional-placeholder" role="img" aria-label={`${byId[dish?.restaurantId||'jaj-makeena'].name} — photo unavailable`}><Logo id={dish?.restaurantId||'jaj-makeena'}/></div>;}
+import React, { useState } from "react";
+import { byId } from "./data";
+
+// Keep portion names in the title and show ingredient labels in dish details.
+export const dishTitle = (dish) => dish.name
+  .replace(/\s*\[+\s*contains?[^\]]*\]?/gi, "")
+  .replace(/\s+contains?\s*:?.*$/i, "")
+  .replace(/\s*\[$/, "")
+  .trim();
+
+export const priceLabel = (dish) => dish.originalPriceAED == null
+  ? "Check menu"
+  : `AED ${dish.originalPriceAED.toFixed(2).replace(".00", "")}`;
+
+export function Logo({ id }) {
+  const [failed, setFailed] = useState(false);
+  const restaurant = byId[id];
+  const extension = id === "jaj-makeena" ? "jpg" : "webp";
+  return failed
+    ? <span className="logo-text">{restaurant.name}</span>
+    : <img className="logo" src={`./assets/${id}-logo.${extension}`} alt={`${restaurant.name} logo`} width="64" height="64" loading="lazy" onError={() => setFailed(true)} />;
+}
+
+export function FoodImage({ dish, className = "", decorative = false, eager = false }) {
+  const [failed, setFailed] = useState("");
+  const restaurant = byId[dish.restaurantId];
+  if (dish.imagePath && failed !== dish.imagePath) {
+    return <img className={className} src={dish.imagePath} alt={decorative ? "" : dishTitle(dish)} width="720" height="541" loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setFailed(dish.imagePath)} />;
+  }
+  return (
+    <div className="intentional-placeholder" style={{ "--placeholder-color": restaurant.color }} role="img" aria-label={`${restaurant.name} photo unavailable`}>
+      <Logo id={restaurant.id} />
+    </div>
+  );
+}

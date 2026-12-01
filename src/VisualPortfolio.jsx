@@ -1,641 +1,297 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  ArrowRight,
-  ArrowDown,
-  Plus,
-  Minus,
-  Instagram,
-  MapPin,
-  Check,
-  Shuffle,
-} from "lucide-react";
-import { restaurants, branches, byId } from "./data";
-import { Logo, FoodImage, dishTitle, priceLabel } from "./Portfolio";
-import { ExploreDishButton } from "./DiscoveryPanels";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, Instagram, MapPin, Plus } from "lucide-react";
+import { branches, byId, cravings, restaurants } from "./data";
+import { FoodImage, Logo, dishTitle, priceLabel } from "./Portfolio";
 import { cravingMedia } from "./cravingMedia";
 import { itemRole } from "./menuRoles";
 
-const featuredIds = {
-  kaizu: "kaizu-9",
-  kyoko: "kyoko-68",
-  nashmeyyeh: "nashmeyyeh-22",
-  fruitmania: "fruitmania-23",
-  sakai: "sakai-54",
+const previewIds = {
+  kaizu: ["kaizu-13", "kaizu-69", "kaizu-27"],
+  kyoko: ["kyoko-68", "kyoko-84", "kyoko-86"],
+  nashmeyyeh: ["nashmeyyeh-36", "nashmeyyeh-21", "nashmeyyeh-8"],
+  fruitmania: ["fruitmania-23", "fruitmania-59", "fruitmania-12"],
+  sakai: ["sakai-54", "sakai-55", "sakai-17"],
 };
-const dishFor = (dishes, id) =>
-  dishes.find((d) => d.id === featuredIds[id]) ||
-  dishes.find((d) => d.restaurantId === id);
 
-export function usePortfolioMotion(route) {
-  const onPortfolio =
-    [
-      "#home",
-      "#about",
-      "#restaurants",
-      "#explore",
-      "#finder",
-      "#locations",
-    ].includes(route) || route.startsWith("#locations/");
+export function usePortfolioReveals(onPortfolio) {
   useEffect(() => {
-    if (
-      matchMedia("(prefers-reduced-motion:reduce)").matches ||
-      !("IntersectionObserver" in window)
-    )
-      return;
+    if (!onPortfolio || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            entry.target.classList.add("has-revealed");
-            entry.target.dataset.revealed = "true";
-            observer.unobserve(entry.target);
-          }
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          target.dataset.revealed = "true";
+          observer.unobserve(target);
+        }
       },
-      { threshold: 0.12 },
+      { threshold: 0.2 },
     );
-    document
-      .querySelectorAll("[data-reveal]:not([data-revealed])")
-      .forEach((el) => observer.observe(el));
+    document.querySelectorAll("[data-photo-reveal]").forEach((photo) => observer.observe(photo));
     return () => observer.disconnect();
-  }, [route]);
-  useEffect(() => {
-    const art = document.querySelector(".introduction-art");
-    if (!onPortfolio || !art) return;
-    let disposed = false;
-    let media;
-    // One lazy, scroll-driven photo story. Normal reading and scroll stay native.
-    Promise.all([import("gsap"), import("gsap/ScrollTrigger")])
-      .then(([{ gsap }, { ScrollTrigger }]) => {
-        if (disposed) return;
-        gsap.registerPlugin(ScrollTrigger);
-        media = gsap.matchMedia();
-        media.add(
-          "(prefers-reduced-motion: no-preference)",
-          () => {
-            const journey = gsap.timeline({
-              scrollTrigger: {
-                trigger: art,
-                start: "top 90%",
-                end: "center 40%",
-                scrub: true,
-                invalidateOnRefresh: true,
-              },
-            });
-            journey.fromTo(
-              ".introduction-main",
-              { y: 18 },
-              { y: 0, duration: 1, ease: "none" },
-              0,
-            );
-            journey.fromTo(
-              ".introduction-main > img",
-              { scale: 1.06 },
-              { scale: 1, duration: 1, ease: "none" },
-              0,
-            );
-            journey.fromTo(
-              ".introduction-small",
-              { y: () => (innerWidth <= 600 ? -64 : -108), scale: 0.85 },
-              { y: 0, scale: 1, duration: 1, ease: "none" },
-              0.08,
-            );
-          },
-          art,
-        );
-      })
-      .catch(() => {
-        // The complete static composition remains usable if enhancement cannot load.
-      });
-    return () => {
-      disposed = true;
-      media?.revert();
-    };
   }, [onPortfolio]);
 }
 
 export function PersonalHero({ dishes }) {
-  const [portrait, setPortrait] = useState(true);
-  const sushi = dishes.find((d) => d.id === "kaizu-69"),
-    chicken = dishes.find((d) => d.id === "kaizu-27");
+  const dish = dishes.find((d) => d.id === "sakai-54");
   return (
-    <section
-      id="home"
-      className="personal-hero theme-dark"
-      aria-labelledby="personal-title"
-    >
-      <div className="site-wrap">
-        <h1 id="personal-title" className="hero-name">
-          SHADI <span>SHAWQI.</span>
+    <section id="home" className="personal-hero theme-dark" aria-labelledby="personal-title">
+      <div className="site-wrap hero-layout">
+        <h1 id="personal-title" className="hero-name" tabIndex={-1}>
+          Shadi <span>Shawqi</span>
         </h1>
-        <div className="personal-hero-layout">
-          <div className="personal-hero-copy">
-            <p className="personal-hero-intro">
-              Different kitchens.
-              <br />A world of shared experiences.
-            </p>
-            <p className="personal-hero-description">
-              A personal look at six restaurant brands across the UAE, and the
-              flavours that bring them together.
-            </p>
-            <div className="personal-hero-actions">
-              <a className="button primary" href="#restaurants">
-                Explore the restaurants <ArrowUpRight size={20} />
-              </a>
-              <a className="button hero-finder-action" href="#finder">
-                SS Menu Finder <ArrowUpRight size={20} />
-              </a>
-            </div>
-          </div>
-          <div className="personal-hero-art">
-            <div className="hero-portrait">
-              <div className="portrait-frame">
-                {portrait ? (
-                  <img
-                    src="./assets/shadi-portrait.jpg"
-                    width="1080"
-                    height="1080"
-                    alt="Shadi Shawqi"
-                    fetchPriority="high"
-                    onError={() => setPortrait(false)}
-                  />
-                ) : (
-                  <div className="portrait-fallback">
-                    <span className="monogram">SS</span>
-                  </div>
-                )}
-              </div>
-            </div>
-            <ExploreDishButton
-              dish={sushi}
-              className="hero-dish hero-dish-sushi"
-            >
-              <FoodImage dish={sushi} />
-              <span>
-                KAIZU <ArrowUpRight size={16} />
-              </span>
-            </ExploreDishButton>
-            <ExploreDishButton
-              dish={chicken}
-              className="hero-dish hero-dish-chicken"
-            >
-              <FoodImage dish={chicken} />
-              <span>A taste of the portfolio</span>
-            </ExploreDishButton>
-          </div>
+        <div className="hero-art" data-photo-reveal>
+          <img
+            className="hero-portrait"
+            src="./assets/shadi-portrait.jpg"
+            width="1080"
+            height="1080"
+            alt="Shadi Shawqi"
+            fetchPriority="high"
+          />
+          <figure className="hero-food">
+            <FoodImage dish={dish} eager decorative />
+            <figcaption>{dishTitle(dish)} <span>SAKAI</span></figcaption>
+          </figure>
         </div>
-        <div className="personal-hero-bottom">
-          <a
-            href="https://www.instagram.com/the.ss/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Instagram size={18} /> @the.ss <ArrowUpRight size={16} />
-          </a>
-          <a href="#about">
-            Meet the portfolio <ArrowDown size={18} />
-          </a>
+        <div className="hero-copy">
+          <p>A personal look at six restaurant brands across the UAE, and the flavours that bring them together.</p>
+          <div className="hero-actions">
+            <a className="button primary" href="#restaurants">
+              Explore the restaurants <ArrowDown size={18} />
+            </a>
+            <a className="button secondary" href="#finder">
+              SS Menu Finder <ArrowUpRight size={18} />
+            </a>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-export function PersonalIntroduction({ dishes }) {
-  const tartare = dishes.find((d) => d.id === "kaizu-36"),
-    juice = dishes.find((d) => d.id === "fruitmania-23");
+export function PersonalIntroduction({ dishes, onSelectBrand }) {
+  const dish = dishes.find((d) => d.id === "nashmeyyeh-36");
   return (
-    <section
-      id="about"
-      className="personal-introduction theme-cream"
-      aria-labelledby="introduction-title"
-    >
+    <section id="about" className="personal-introduction theme-cream" aria-labelledby="introduction-title">
       <div className="site-wrap">
-        <div className="introduction-layout">
-          <div className="introduction-copy" data-reveal>
-            <h2 id="introduction-title">
-              Different
-              <br />
-              flavours.
-              <br />
-              One <em>personal</em>
-              <br />
-              journey.
+        <div className="intro-layout">
+          <div className="intro-copy">
+            <h2 id="introduction-title" className="display-title" tabIndex={-1}>
+              <span>A personal</span> <em>portfolio.</em>
             </h2>
-            <p>
-              My restaurant portfolio brings together six distinctive
-              identities, from Japanese kitchens and Levantine favourites to
-              fresh juices and comforting chicken dishes.
-            </p>
-            <p>
-              This is a place to explore them. Find a kitchen that speaks to
-              you, discover a dish, and make your next stop.
-            </p>
-            <a
-              className="text-link"
-              href="https://www.instagram.com/the.ss/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Follow the journey <ArrowUpRight size={19} />
-            </a>
+            <p>My restaurant portfolio brings together six distinctive identities, from Japanese kitchens and Levantine favourites to fresh juices and comforting chicken dishes.</p>
+            <p>This is a place to explore them. Find a kitchen that speaks to you, discover a dish, and make your next stop.</p>
           </div>
-          <div className="introduction-art" data-reveal>
-            <ExploreDishButton
-              dish={tartare}
-              className="introduction-photo introduction-main"
-            >
-              <FoodImage dish={tartare} />
-              <span>Salmon Tartare / KAIZU</span>
-            </ExploreDishButton>
-            <ExploreDishButton
-              dish={juice}
-              className="introduction-photo introduction-small"
-            >
-              <FoodImage dish={juice} />
-              <span>FruitMania</span>
-            </ExploreDishButton>
-            <span className="introduction-art-caption">
-              One portfolio.
-              <br />
-              <em>Many ways to discover.</em>
-            </span>
-          </div>
+          <figure className="intro-photo" data-photo-reveal>
+            <FoodImage dish={dish} decorative />
+            <figcaption>{dishTitle(dish)} <span>Nashmeyyeh</span></figcaption>
+          </figure>
         </div>
-        <div
-          className="portfolio-logo-strip"
-          aria-label="The six restaurant brands"
-          data-reveal
-        >
-          {restaurants.map((r, i) => (
-            <a
-              key={r.id}
-              href={`#restaurant/${r.id}`}
-              aria-label={`Discover ${r.name}`}
-              style={{ "--reveal-order": i }}
-            >
-              <Logo id={r.id} />
-              <span>{r.name}</span>
-            </a>
+        <ul className="logo-index" aria-label="The six restaurant brands">
+          {restaurants.map((restaurant) => (
+            <li key={restaurant.id}>
+              <a href={`#restaurants/${restaurant.id}`} aria-label={`Explore ${restaurant.name}`} onClick={() => onSelectBrand(restaurant.id)}>
+                <Logo id={restaurant.id} />
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
 }
 
-function BrandDirections({ restaurant, context }) {
-  const locations = branches.filter((b) => b.restaurantId === restaurant.id),
-    [selected, setSelected] = useState(locations[0].id);
-  const branch = locations.find((b) => b.id === selected) || locations[0];
+function BrandPanel({ restaurant, previews, photo, onPreview }) {
+  const locations = branches.filter((branch) => branch.restaurantId === restaurant.id);
+  const [selectedBranch, setSelectedBranch] = useState(locations[0].id);
+  const branch = locations.find(({ id }) => id === selectedBranch);
   return (
-    <div className="brand-directions">
-      {locations.length > 1 ? (
-        <label>
-          <span>Choose branch</span>
-          <select
-            aria-label={`${context} ${restaurant.name} directions branch`}
-            value={branch.id}
-            onChange={(e) => setSelected(e.target.value)}
+    <div className="brand-panel" id={`brand-content-${restaurant.id}`} role="region" aria-labelledby={`brand-control-${restaurant.id}`}>
+      <figure className="brand-photo" key={photo.id}>
+        <FoodImage dish={photo} eager decorative />
+        {photo.imagePath && <span className="brand-photo-logo"><Logo id={restaurant.id} /></span>}
+        <figcaption><span>{dishTitle(photo)}</span><strong>{priceLabel(photo)}</strong></figcaption>
+      </figure>
+      <div className="brand-previews" role="group" aria-label={`${restaurant.name} dish previews`}>
+        {previews.map((dish) => (
+          <button
+            key={dish.id}
+            type="button"
+            aria-label={`Preview ${dishTitle(dish)}`}
+            aria-pressed={photo.id === dish.id}
+            onClick={() => onPreview(dish.id)}
           >
-            {locations.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.area}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <span className="brand-city">
-          <MapPin size={16} />
-          {branch.area}
-        </span>
-      )}
-      <a href={branch.directions} target="_blank" rel="noreferrer">
-        Get directions <ArrowUpRight size={18} />
-      </a>
-      {branch.id === "fruitmania-al-ain" && (
-        <small>
-          Menu shown is from Abu Dhabi. Al Ain availability is unconfirmed.
-        </small>
-      )}
+            <span className="preview-thumb"><FoodImage dish={dish} decorative /></span>
+            <span>{dishTitle(dish)}</span>
+            {photo.id === dish.id && <Check size={16} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
+      <div className="brand-details">
+        <p>{restaurant.description}</p>
+        <div className="brand-actions">
+          <a className="button primary" href={`#menu/${restaurant.id}`}>View menu <ArrowUpRight size={18} /></a>
+          <div className="brand-directions">
+            {locations.length > 1 ? (
+              <label>
+                <span className="sr-only">Choose {restaurant.name} branch</span>
+                <select value={branch.id} onChange={(event) => setSelectedBranch(event.target.value)}>
+                  {locations.map(({ id, area }) => <option key={id} value={id}>{area}</option>)}
+                </select>
+              </label>
+            ) : (
+              <span className="brand-city"><MapPin size={15} /> {branch.area}</span>
+            )}
+            <a className="text-link" href={branch.directions} target="_blank" rel="noreferrer">
+              Get directions <ArrowUpRight size={17} />
+            </a>
+          </div>
+        </div>
+        {branch.id === "fruitmania-al-ain" && (
+          <p className="branch-note">The menu shown is for Abu Dhabi. Al Ain availability is unconfirmed.</p>
+        )}
+      </div>
     </div>
   );
 }
 
-export function RestaurantGallery({ dishes, onBrowse }) {
-  return (
-    <section
-      id="restaurants"
-      className="restaurant-gallery theme-cream"
-      aria-labelledby="gallery-title"
-    >
-      <div className="site-wrap">
-        <div className="gallery-heading" data-reveal>
-          <h2 id="gallery-title">
-            SIX KITCHENS.
-            <br />
-            <em>Endless possibilities.</em>
-          </h2>
-          <div>
-            <p>
-              Different personalities.
-              <br />A shared place in my portfolio.
-            </p>
-            <a href="#explore" className="text-link">
-              Explore the brands <ArrowDown size={18} />
-            </a>
-          </div>
-        </div>
-        <div className="portfolio-gallery">
-          {restaurants.map((r) => {
-            const dish = dishFor(dishes, r.id);
-            return (
-              <article
-                className={`portfolio-project project-${r.id}`}
-                data-brand={r.id}
-                key={r.id}
-                style={{ "--brand": r.color }}
-              >
-                <div className="project-visual" data-reveal>
-                  <ExploreDishButton dish={dish} className="project-photo">
-                    <FoodImage dish={dish} />
-                    <span className="project-photo-link">
-                      <ArrowUpRight size={24} />
-                    </span>
-                  </ExploreDishButton>
-                  <span className="project-number">{r.type}</span>
-                </div>
-                <div className="project-copy" data-reveal>
-                  <div className="project-heading">
-                    <h3>{r.name}</h3>
-                    <Logo id={r.id} />
-                  </div>
-                  <p>{r.description}</p>
-                  <div className="project-actions">
-                    <button
-                      className="text-link"
-                      onClick={() => onBrowse(r.id)}
-                    >
-                      View menu <ArrowUpRight size={19} />
-                    </button>
-                    <a className="text-link" href={`#restaurant/${r.id}`}>
-                      Discover {r.name} <ArrowRight size={19} />
-                    </a>
-                  </div>
-                  <BrandDirections restaurant={r} context="Gallery" />
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function BrandAccordion({ dishes, onBrowse }) {
-  const [active, setActive] = useState("kaizu"),
-    [last, setLast] = useState("kaizu"),
-    [chosen, setChosen] = useState({});
+export function RestaurantShowcase({ dishes, active, onSelect }) {
+  const [chosen, setChosen] = useState({});
   const controls = useRef([]);
-  const current = byId[active || last];
-  const photo =
-    dishes.find((d) => d.id === chosen[current.id]) ||
-    dishFor(dishes, current.id);
-  const switchBrand = (id) => {
-    setActive((v) => (v === id ? null : id));
-    setLast(id);
+  const current = byId[active];
+  const previews = previewIds[active]
+    ? previewIds[active].map((id) => dishes.find((dish) => dish.id === id))
+    : dishes.filter((dish) => dish.restaurantId === active && itemRole(dish) === "meal").slice(0, 3);
+  const photo = previews.find((dish) => chosen[active] === dish.id) || previews[0];
+  const moveFocus = (event, index) => {
+    const order = {
+      ArrowDown: (index + 1) % restaurants.length,
+      ArrowUp: (index + restaurants.length - 1) % restaurants.length,
+      Home: 0,
+      End: restaurants.length - 1,
+    };
+    if (!(event.key in order)) return;
+    event.preventDefault();
+    controls.current[order[event.key]]?.focus();
   };
-  const keyboard = (e, i) => {
-    let next;
-    if (e.key === "ArrowDown") next = (i + 1) % restaurants.length;
-    if (e.key === "ArrowUp")
-      next = (i + restaurants.length - 1) % restaurants.length;
-    if (e.key === "Home") next = 0;
-    if (e.key === "End") next = restaurants.length - 1;
-    if (next !== undefined) {
-      e.preventDefault();
-      controls.current[next]?.focus();
+  const chooseBrand = (event, id) => {
+    const control = event.currentTarget;
+    onSelect(id);
+    if (matchMedia("(max-width: 700px)").matches) {
+      requestAnimationFrame(() => {
+        if (control.getBoundingClientRect().top < 76) control.scrollIntoView({ block: "start" });
+      });
     }
   };
   return (
-    <section
-      id="explore"
-      className="brand-exploration theme-dark"
-      aria-labelledby="exploration-title"
-    >
+    <section id="restaurants" className="restaurant-showcase theme-dark" aria-labelledby="restaurants-title">
       <div className="site-wrap">
-        <div className="exploration-heading" data-reveal>
-          <h2 id="exploration-title">
-            A DIFFERENT
-            <br />
-            KIND OF <em>collection.</em>
-          </h2>
-          <p>
-            Open a kitchen.
-            <br />
-            Find something worth exploring.
-          </p>
+        <div className="section-intro">
+          <h2 id="restaurants-title" className="display-title" tabIndex={-1}>The <em>restaurants.</em></h2>
+          <p>Explore menus and directions for all six brands.</p>
         </div>
-        <div className="brand-exploration-layout">
-          <div className="accordion-feature">
-            <div className="accordion-image">
-              <ExploreDishButton
-                dish={photo}
-                className="accordion-desktop-photo"
-              >
-                <FoodImage dish={photo} decorative />
-                <span>
-                  {dishTitle(photo)} <ArrowUpRight size={20} />
-                </span>
-              </ExploreDishButton>
-            </div>
-            <div className="accordion-feature-name">
-              <Logo id={current.id} />
-              <span>{current.name}</span>
-              <span>{priceLabel(photo)}</span>
-            </div>
-          </div>
-          <div className="brand-accordion">
-            {restaurants.map((r, i) => {
-              const open = active === r.id;
-              const previews = dishes
-                .filter(
-                  (d) =>
-                    d.restaurantId === r.id &&
-                    ["meal", "dessert", "drink"].includes(itemRole(d)),
-                )
-                .slice(0, 3);
-              const selectedDish =
-                dishes.find((d) => d.id === chosen[r.id]) ||
-                dishFor(dishes, r.id);
-              return (
-                <div
-                  className={`brand-accordion-item ${open ? "is-open" : ""}`}
-                  key={r.id}
-                  style={{ "--brand": r.color }}
-                >
-                  <h3>
-                    <button
-                      id={`brand-control-${r.id}`}
-                      ref={(el) => (controls.current[i] = el)}
-                      className="brand-accordion-control"
-                      aria-label={r.name}
-                      aria-expanded={open}
-                      aria-controls={`brand-content-${r.id}`}
-                      onClick={() => switchBrand(r.id)}
-                      onKeyDown={(e) => keyboard(e, i)}
-                    >
-                      <Logo id={r.id} />
-                      <span>{r.name}</span>
-                      <span className="accordion-toggle" aria-hidden="true">
-                        {open ? <Minus size={24} /> : <Plus size={24} />}
-                      </span>
-                    </button>
-                  </h3>
-                  <div
-                    className="brand-accordion-content"
-                    id={`brand-content-${r.id}`}
-                    role="region"
-                    aria-labelledby={`brand-control-${r.id}`}
-                    aria-hidden={!open}
-                    inert={!open}
+        <div className="brand-accordion" style={{ "--brand-accent": current.color }}>
+          {restaurants.map((restaurant, index) => {
+            const selected = active === restaurant.id;
+            return (
+              <React.Fragment key={restaurant.id}>
+                <h3 className="brand-row" style={{ "--brand-row": index + 1 }}>
+                  <button
+                    ref={(element) => { controls.current[index] = element; }}
+                    className="brand-accordion-control"
+                    type="button"
+                    id={`brand-control-${restaurant.id}`}
+                    aria-label={restaurant.name}
+                    aria-expanded={selected}
+                    aria-controls={`brand-content-${restaurant.id}`}
+                    onClick={(event) => chooseBrand(event, restaurant.id)}
+                    onKeyDown={(event) => moveFocus(event, index)}
                   >
-                    <div className="accordion-clip">
-                      <div className="accordion-body">
-                        <div className="accordion-mobile-photo">
-                          <FoodImage dish={selectedDish} />
-                        </div>
-                        <p>{r.description}</p>
-                        <div className="accordion-previews">
-                          {previews.map((d) => (
-                            <button
-                              key={d.id}
-                              aria-label={`Preview ${dishTitle(d)}`}
-                              aria-pressed={d.id === selectedDish.id}
-                              onClick={() =>
-                                setChosen((v) => ({ ...v, [r.id]: d.id }))
-                              }
-                            >
-                              <FoodImage dish={d} />
-                              <span>
-                                {dishTitle(d)}
-                                <small>{priceLabel(d)}</small>
-                              </span>
-                              {d.id === selectedDish.id ? (
-                                <Check size={17} />
-                              ) : (
-                                <ArrowUpRight size={17} />
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                        <div className="accordion-actions">
-                          <button
-                            className="button primary"
-                            onClick={() => onBrowse(r.id)}
-                          >
-                            View menu <ArrowUpRight size={18} />
-                          </button>
-                        </div>
-                        <BrandDirections restaurant={r} context="Explore" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                    <span className="brand-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="brand-row-label">
+                      <strong>{restaurant.name}</strong>
+                      <small>{restaurant.type}</small>
+                    </span>
+                    {selected ? <ArrowUpRight aria-hidden="true" size={24} /> : <Plus aria-hidden="true" size={22} />}
+                  </button>
+                </h3>
+                {selected ? (
+                  <BrandPanel
+                    restaurant={restaurant}
+                    previews={previews}
+                    photo={photo}
+                    onPreview={(id) => setChosen((previous) => ({ ...previous, [active]: id }))}
+                  />
+                ) : <div id={`brand-content-${restaurant.id}`} hidden />}
+              </React.Fragment>
+            );
+          })}
         </div>
-        <p className="collection-price-note">
-          Original delivery-menu prices. Prices may vary by branch or platform.
-        </p>
+        <p className="price-note">Prices shown are original delivery-menu prices.</p>
       </div>
     </section>
   );
 }
 
-export function CravingFeature({ dishes, onCraving, onSurprise, onBrowse }) {
-  const choices = [
-    ["Sushi", "Sushi"],
-    ["Ramen", "Ramen"],
-    ["Chicken", "Chicken"],
-    ["Desserts", "Something sweet"],
-    ["Juices", "Fresh juices"],
-  ];
+export function CravingFeature({ dishes, onCraving }) {
   return (
-    <section
-      id="finder"
-      className="craving-feature theme-burgundy"
-      aria-labelledby="craving-title"
-    >
+    <section id="finder" className="craving-feature theme-burgundy" aria-labelledby="craving-title">
       <div className="site-wrap">
-        <div className="craving-feature-heading" data-reveal>
-          <h2 id="craving-title">
-            WHAT ARE
-            <br />
-            YOU <em>craving?</em>
-          </h2>
-          <div>
-            <span className="finder-wordmark">SS Menu Finder</span>
-            <p>
-              A craving is a good place to start.
-              <br />
-              We’ll help you find the dish.
-            </p>
-            <a href="#discover" className="text-link">
-              Try instant discovery <ArrowUpRight size={20} />
-            </a>
-          </div>
+        <div className="section-intro">
+          <h2 className="display-title" id="craving-title" tabIndex={-1}>What are you <em>craving?</em></h2>
+          <p>Pick a craving. SS Menu Finder narrows the menus by your preferences, budget and location.</p>
         </div>
-        <div className="craving-feature-grid" data-reveal>
-          {choices.map(([id, label], i) => {
-            const media = cravingMedia[id],
-              dish = dishes.find((d) => d.id === media.dishId);
+        <div className="craving-feature-grid" data-photo-reveal>
+          {cravings.map((craving) => {
+            const dish = dishes.find((d) => d.id === cravingMedia[craving].dishId);
             return (
               <button
-                key={id}
-                data-craving={id}
-                className="craving-photo-button"
-                aria-label={label}
-                onClick={() => onCraving(id)}
-                style={{ "--reveal-order": i }}
+                key={craving}
+                type="button"
+                className={`craving-tile craving-${craving.toLowerCase()}`}
+                data-illustration-dish-id={dish.id}
+                onClick={() => onCraving(craving)}
               >
-                <div>
-                  <FoodImage dish={dish} />
-                  <span>
-                    <ArrowUpRight size={25} />
-                  </span>
-                </div>
-                <strong>{label}</strong>
-                <small>{media.caption}</small>
+                <FoodImage dish={dish} decorative />
+                <span>{craving} <ArrowUpRight size={22} aria-hidden="true" /></span>
               </button>
             );
           })}
-          <button
-            className="craving-surprise-button"
-            data-craving="surprise"
-            aria-label="Surprise me"
-            onClick={onSurprise}
-            style={{ "--reveal-order": 5 }}
-          >
-            <Shuffle size={44} />
-            <strong>Surprise me.</strong>
-            <span>
-              A few meals.
-              <br />A new direction.
-            </span>
-            <ArrowUpRight size={30} />
-          </button>
         </div>
-        <div className="craving-feature-bottom">
-          <span>Your craving. Your budget. Your next discovery.</span>
-          <button className="text-link" onClick={() => onBrowse()}>
-            Browse all dishes <ArrowRight size={20} />
-          </button>
+        <div className="craving-footer">
+          <button className="button primary" onClick={() => onCraving()}>Surprise me <ArrowRight size={18} /></button>
+          <a className="text-link" href="#menu">Browse all dishes <ArrowUpRight size={18} /></a>
         </div>
       </div>
     </section>
+  );
+}
+
+export function PersonalFooter({ inert }) {
+  return (
+    <footer className="personal-footer theme-dark" inert={inert}>
+      <div className="site-wrap">
+        <div className="footer-main">
+          <h2>Shadi <em>Shawqi.</em></h2>
+          <div className="footer-personal">
+            <p>Different kitchens.<br />Good food. Shared experiences.</p>
+            <a className="text-link" href="https://www.instagram.com/the.ss/" target="_blank" rel="noreferrer">
+              <Instagram size={20} /> Follow @the.ss <ArrowUpRight size={17} />
+            </a>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Shadi Shawqi</span>
+          <nav className="footer-links" aria-label="Footer navigation">
+            <a href="#about">About</a>
+            <a href="#restaurants">Restaurants</a>
+            <a href="#finder">SS Menu Finder</a>
+            <a href="#locations">Locations</a>
+          </nav>
+          <span>United Arab Emirates</span>
+          <a className="text-link" href="#home">Back to the top <ArrowUpRight size={17} /></a>
+        </div>
+      </div>
+    </footer>
   );
 }

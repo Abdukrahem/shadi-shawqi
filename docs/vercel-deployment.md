@@ -1,6 +1,6 @@
 # Vercel deployment
 
-The existing Vercel address is https://shadi-shawqi.vercel.app/.
+The existing Vercel address is https://shadi-shawqii.vercel.app/.
 The separate GitHub Pages address is https://abdukrahem.github.io/shadi-shawqi/.
 Updating one hosting provider does not establish that the other has published the same build.
 
@@ -23,7 +23,7 @@ The root `vercel.json` declares:
 
 ## Existing project settings
 
-Repository files cannot change a Vercel project's connected repository, Root Directory, Production branch tracking, or which deployment owns a domain. In the existing **shadi-shawqi** project, confirm those settings match the source configuration above. Then open Deployments and select the newest deployment of `main`. A successful Preview still needs promotion to Production to update the production domain.
+Repository files cannot change a Vercel project's connected repository, Root Directory, Production branch tracking, or which deployment owns a domain. In the existing **shadi-shawqii** project, confirm those settings match the source configuration above. Then open Deployments and select the newest deployment of `main`. A successful Preview still needs promotion to Production to update the production domain.
 
 A source push triggers a deployment only if the Vercel Git integration is connected and enabled. If the deployment reports an error, the Build Logs are needed to identify it; a successful local Vite build is not proof of a completed Vercel deployment.
 

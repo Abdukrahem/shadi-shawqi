@@ -1,269 +1,117 @@
-import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
-import { restaurants, branches } from "../src/data.js";
+import { mkdir } from "node:fs/promises";
+import { chromium, expect } from "@playwright/test";
+import { branches, restaurants } from "../src/data.js";
 
 const base = process.env.SITE_URL || "http://localhost:5173/";
-const browser = await chromium.launch({
-  executablePath: "/usr/bin/chromium",
-  args: ["--no-sandbox"],
-});
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-page.setDefaultTimeout(15000);
+const review = process.env.REVIEW_OUT || "/tmp/shadi-portfolio-review";
+const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
-const go = (hash) => page.goto(base + hash);
-const finder = page.getByRole("dialog", { name: "SS Menu Finder" });
-const ready = async () => {
-  await page.evaluate(() => document.fonts.ready);
-  await page
-    .locator("img")
-    .evaluateAll((images) =>
-      images.forEach((image) => (image.loading = "eager")),
-    );
-};
+page.on("console", (event) => { if (event.type() === "error") errors.push(event.text()); });
 
 try {
-  console.log(
-    "Full portfolio sequence, local typography, and persistent navigation",
-  );
-  await go("");
-  await ready();
-  assert.deepEqual(
-    await page
-      .locator("main > section")
-      .evaluateAll((sections) => sections.map((s) => s.id)),
-    ["home", "about", "restaurants", "explore", "finder", "locations"],
-  );
-  const colours = [
-    "rgb(17, 17, 17)",
-    "rgb(244, 239, 231)",
-    "rgb(244, 239, 231)",
-    "rgb(17, 17, 17)",
-    "rgb(67, 31, 40)",
-    "rgb(244, 239, 231)",
-  ];
-  assert.deepEqual(
-    await page
-      .locator("main > section")
-      .evaluateAll((sections) =>
-        sections.map((s) => getComputedStyle(s).backgroundColor),
-      ),
-    colours,
-  );
-  assert.ok(
-    await page.evaluate(
-      () =>
-        document.fonts.check("800 40px Manrope") &&
-        document.fonts.check('italic 500 40px "Cormorant Local"'),
-    ),
-  );
-  await page
-    .locator("header nav")
-    .getByRole("link", { name: "About", exact: true })
-    .click();
-  await expect(
-    page
-      .locator("header nav")
-      .getByRole("link", { name: "About", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-  await expect
-    .poll(() =>
-      page
-        .locator("#about")
-        .evaluate((e) => Math.round(e.getBoundingClientRect().top)),
-    )
-    .toBeLessThan(140);
-  assert.equal(
-    await page
-      .locator(".site-header")
-      .evaluate((e) => Math.round(e.getBoundingClientRect().top)),
-    0,
-  );
+  await page.goto(base);
+  await expect(page.getByRole("heading", { name: "Shadi Shawqi", level: 1 })).toBeVisible();
+  assert.deepEqual(await page.locator("main > section").evaluateAll((sections) => sections.map((section) => section.id)), [
+    "home", "about", "restaurants", "finder", "locations",
+  ]);
+  await expect(page.locator(".footer-personal a")).toHaveAttribute("href", "https://www.instagram.com/the.ss/");
+  await expect(page.locator("#home .hero-portrait")).toHaveAttribute("src", "./assets/shadi-portrait.jpg");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
 
-  console.log(
-    "Every editorial project opens its actual menu; branch links stay exact",
-  );
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  for (const [name, hash] of [["About", "about"], ["Restaurants", "restaurants"], ["Locations", "locations"]]) {
+    await navigation.getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`#${hash}$`));
+    await expect(page.locator(`#${hash} h2`)).toBeFocused();
+  }
+  await page.locator(".nav-finder").click();
+  await expect(page).toHaveURL(/#finder$/);
+  await expect(page.getByRole("heading", { name: "What are you craving?" })).toBeFocused();
+  await page.locator(".wordmark").click();
+  await page.getByRole("link", { name: "Explore the restaurants" }).click();
+  await expect(page).toHaveURL(/#restaurants$/);
+  await expect(page.locator(".brand-accordion-control")).toHaveCount(6);
+
   for (const restaurant of restaurants) {
-    await go("#restaurants");
-    const project = page.locator(`[data-brand="${restaurant.id}"]`);
-    await expect(
-      project.getByRole("heading", { name: restaurant.name, exact: true }),
-    ).toBeVisible();
-    const branch = branches.find((b) => b.restaurantId === restaurant.id);
-    await expect(
-      project.getByRole("link", { name: "Get directions", exact: true }),
-    ).toHaveAttribute("href", branch.directions);
-    await project
-      .getByRole("button", { name: "View menu", exact: true })
-      .click();
-    await expect(page).toHaveURL(/#menu$/);
-    await expect(page.getByRole("combobox", { name: "Restaurant", exact: true })).toHaveValue(
-      restaurant.id,
-    );
-    assert.ok(
-      (await page.locator(".dish-restaurant>span").allTextContents()).every(
-        (name) => name === restaurant.name,
-      ),
-    );
-  }
-  await go("#restaurants");
-  await page
-    .getByLabel("Gallery FruitMania directions branch")
-    .selectOption("fruitmania-al-ain");
-  await expect(
-    page
-      .locator(".project-fruitmania")
-      .getByText(
-        "Menu shown is from Abu Dhabi. Al Ain availability is unconfirmed.",
-      ),
-  ).toBeVisible();
+    const control = page.locator(`#brand-control-${restaurant.id}`);
+    const panel = page.locator(".brand-panel");
+    await control.click();
+    await expect(control).toHaveAttribute("aria-expanded", "true");
+    await expect(panel).toHaveCount(1);
+    await expect(panel).toHaveAttribute("id", `brand-content-${restaurant.id}`);
+    await expect(panel.getByText(restaurant.description)).toBeVisible();
+    await expect(panel.locator(".brand-previews button")).toHaveCount(3);
+    await expect(page.locator(".brand-accordion")).toHaveCSS("--brand-accent", restaurant.color);
+    if (restaurant.id === "jaj-makeena") {
+      await expect(panel.locator(".brand-photo .intentional-placeholder .logo")).toHaveAttribute("src", "./assets/jaj-makeena-logo.jpg");
+    } else {
+      await expect(panel.locator(".brand-photo > img")).toHaveAttribute("src", new RegExp(`assets/${restaurant.id}-`));
+    }
+    const preview = panel.locator(".brand-previews button").last();
+    await preview.click();
+    await expect(preview).toHaveAttribute("aria-pressed", "true");
+    const title = (await preview.getAttribute("aria-label")).replace("Preview ", "");
+    await expect(panel.locator(".brand-photo figcaption")).toContainText(title);
+    const location = branches.find((branch) => branch.restaurantId === restaurant.id);
+    await expect(panel.getByRole("link", { name: "Get directions" })).toHaveAttribute("href", location.directions);
 
-  console.log(
-    "Accordion keyboard activation, collapse, preview updates, and hidden focus targets",
-  );
-  const kyoko = page.locator("#brand-control-kyoko");
-  await kyoko.focus();
+    if (restaurant.id === "fruitmania") {
+      await panel.getByRole("combobox", { name: "Choose FruitMania branch" }).selectOption("fruitmania-al-ain");
+      await expect(panel.getByRole("link", { name: "Get directions" })).toHaveAttribute("href", branches.find((b) => b.id === "fruitmania-al-ain").directions);
+      await expect(panel.locator(".branch-note")).toContainText("Al Ain availability is unconfirmed");
+    }
+
+    await panel.getByRole("link", { name: "View menu" }).click();
+    await expect(page.getByRole("heading", { name: `${restaurant.name} menu`, level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "View source menu" })).toHaveAttribute("href", restaurant.menu);
+    assert.ok((await page.locator(".dish-card").evaluateAll((cards) => cards.map((card) => card.dataset.dishId))).every((id) => id.startsWith(restaurant.id + "-")));
+    await page.getByRole("link", { name: "All restaurants" }).click();
+  }
+
+  await page.getByRole("link", { name: "Explore KYOKO" }).click();
+  await expect(page.locator("#brand-control-kyoko")).toHaveAttribute("aria-expanded", "true");
+  await page.locator("#brand-control-kyoko").focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#brand-control-nashmeyyeh")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(kyoko).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#brand-content-kaizu")).toHaveAttribute(
-    "inert",
-    "",
-  );
-  const preview = page
-    .locator("#brand-content-kyoko .accordion-previews button")
-    .nth(1);
-  await preview.click();
-  await expect(preview).toHaveAttribute("aria-pressed", "true");
-  const selectedName = (await preview.getAttribute("aria-label")).replace(
-    "Preview ",
-    "",
-  );
-  await expect(page.locator(".accordion-desktop-photo>span")).toContainText(
-    selectedName,
-  );
-  await kyoko.focus();
-  await page.keyboard.press("End");
-  await expect(page.locator("#brand-control-sakai")).toBeFocused();
-  await page.keyboard.press("Home");
-  await expect(page.locator("#brand-control-kaizu")).toBeFocused();
-  await kyoko.click();
-  await expect(kyoko).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator("#brand-content-kyoko")).toHaveAttribute(
-    "aria-hidden",
-    "true",
-  );
+  await expect(page.locator("#brand-control-nashmeyyeh")).toHaveAttribute("aria-expanded", "true");
 
-  console.log(
-    "All six visual entries seed the working finder and restore keyboard focus",
-  );
-  for (const craving of [
-    "Sushi",
-    "Ramen",
-    "Chicken",
-    "Desserts",
-    "Juices",
-    "surprise",
-  ]) {
-    const trigger = page.locator(
-      `.craving-feature [data-craving="${craving}"]`,
-    );
-    await trigger.click();
-    await expect(finder).toBeVisible();
-    if (craving === "surprise")
-      await expect(finder.locator(".surprise-choice")).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
-    else
-      await expect(
-        finder
-          .locator(".cravings")
-          .getByRole("button", { name: craving, exact: true }),
-      ).toHaveAttribute("aria-pressed", "true");
-    await page.keyboard.press("Escape");
-    await expect(trigger).toBeFocused();
-  }
+  await mkdir(review, { recursive: true });
+  for (const [width, height, label] of [[1440, 940, "desktop"], [768, 900, "tablet"], [390, 844, "mobile"]]) {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(base);
+    await page.locator(".branch-pin-shell").last().waitFor();
+    const brokenImages = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return (await Promise.all([...document.images].map(async (img) => {
+        img.loading = "eager";
+        return img.decode().then(() => null, () => img.getAttribute("src"));
+      }))).filter(Boolean);
+    });
+    assert.deepEqual(brokenImages, []);
+    assert.ok(await page.evaluate(() => document.fonts.check("800 20px Manrope")));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${width}px overflow`);
+    const [controlBox, panelBox] = await Promise.all([
+      page.locator("#brand-control-kaizu").boundingBox(),
+      page.locator(".brand-panel").boundingBox(),
+    ]);
+    if (width <= 700) assert.ok(panelBox.y >= controlBox.y + controlBox.height - 1, "Mobile panel follows selected row");
+    else assert.ok(panelBox.x > controlBox.x + controlBox.width, "Desktop photo shares the row layout");
 
-  console.log(
-    "Responsive gallery, mobile accordion, images, and reduced-motion visibility",
-  );
-  for (const width of [1440, 1024, 768, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    await go("#explore");
-    await ready();
-    const firstBrand = page.locator("#brand-control-kaizu");
-    if ((await firstBrand.getAttribute("aria-expanded")) !== "true") {
-      await firstBrand.click();
-    }
-    assert.ok(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      `Overflow at ${width}px`,
-    );
-    const columns = await page
-      .locator(".portfolio-gallery")
-      .evaluate(
-        (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
-      );
-    assert.equal(columns, width <= 800 ? 1 : 2);
-    if (width <= 800) {
-      await expect(page.locator(".accordion-feature")).toBeHidden();
-      await expect(
-        page.locator("#brand-content-kaizu .accordion-mobile-photo"),
-      ).toBeVisible();
-      const controlBox = await page
-        .locator("#brand-control-kaizu")
-        .boundingBox();
-      const imageBox = await page
-        .locator("#brand-content-kaizu .accordion-mobile-photo")
-        .boundingBox();
-      assert.ok(imageBox.y >= controlBox.y + controlBox.height - 2);
-    }
-    if (width === 390 || width === 1440) {
-      await page
-        .locator("#explore")
-        .evaluate((e) =>
-          e.scrollIntoView({ behavior: "instant", block: "start" }),
-        );
-      await page.screenshot({
-        path: `/tmp/expressive-${width}-accordion.png`,
-        animations: "disabled",
-      });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `${review}/${label}.png` });
+    await page.screenshot({ path: `${review}/${label}-full.png`, fullPage: true });
+    for (const id of ["about", "restaurants", "finder", "locations"]) {
+      await page.locator(`#${id}`).evaluate((section) => section.scrollIntoView({ block: "start" }));
+      await page.screenshot({ path: `${review}/${label}-${id}.png` });
     }
   }
-  const images = await page.locator("img").evaluateAll((items) =>
-    Promise.all(
-      items.map(async (image) => {
-        try {
-          await image.decode();
-          return image.naturalWidth > 0;
-        } catch {
-          return false;
-        }
-      }),
-    ),
-  );
-  assert.ok(images.every(Boolean), "All local portfolio images must decode");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await go("");
-  assert.equal(
-    await page
-      .locator(".personal-hero-art")
-      .evaluate((e) => getComputedStyle(e).animationName),
-    "none",
-  );
-  assert.ok(
-    await page
-      .locator("[data-reveal]")
-      .evaluateAll((items) =>
-        items.every((e) => Number(getComputedStyle(e).opacity) > 0),
-      ),
-  );
   assert.deepEqual(errors, []);
-  console.log(
-    "PASS: complete editorial portfolio, exact menus/directions, keyboard accordion, all craving entries, local fonts/images, responsive layout, reduced motion.",
-  );
+  console.log("PASS portfolio: 6 brand/menu paths, keyboard rows, directions, navigation and 390/768/1440px captures.");
 } finally {
   await browser.close();
 }

@@ -1,84 +1,143 @@
-import {chromium,expect} from '@playwright/test';
-import assert from 'node:assert/strict';
-import {branches} from '../src/data.js';
-const base=process.env.SITE_URL||'http://localhost:5173/';
-const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
-const context=await browser.newContext({viewport:{width:1440,height:1000}});
-const page=await context.newPage();page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-const go=async hash=>page.goto(base+hash);
-const dialog=page.getByRole('dialog',{name:'SS Menu Finder'});
-const next=()=>dialog.getByRole('button',{name:'Continue',exact:true}).click();
-const checkLimit=async max=>{assert.ok((await page.locator('.dish-card .price').allTextContents()).every(s=>Number(s.replace('AED ',''))<=max));};
-try{
- console.log('Homepage and unobstructed invitation removal');
- await go('');await page.locator('.portrait-frame img').evaluate(i=>i.decode());
- await page.screenshot({path:'/tmp/revision-desktop.png',fullPage:true,animations:'disabled'});
- assert.equal(await page.locator('.invitation').count(),0);
- assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(17, 17, 17)');
- assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(17, 17, 17)');
- console.log('All restaurants and branch directions');await go('#restaurants');
- await expect(page.locator('.portfolio-project')).toHaveCount(6);
- for(const name of ['KAIZU','KYOKO','Nashmeyyeh','FruitMania','Jaj Makeena','SAKAI']){
-  await expect(page.locator('.portfolio-project').getByRole('heading',{name,exact:true})).toBeVisible();
-  const control=page.locator('.brand-accordion').getByRole('button',{name,exact:true});
-  if(await control.getAttribute('aria-expanded')!=='true')await control.click();
-  const region=page.getByRole('region',{name,exact:true});await expect(region).toBeVisible();await expect(region.locator('.accordion-previews button')).toHaveCount(3);
-  await region.locator('.accordion-previews button').nth(1).click();await expect(region.locator('.accordion-previews button').nth(1)).toHaveAttribute('aria-pressed','true');
-  if(name==='Jaj Makeena'){await expect(page.locator('.accordion-feature .intentional-placeholder')).toBeVisible();}
- }
- await page.locator('.brand-accordion').getByRole('button',{name:'KAIZU',exact:true}).focus();await page.keyboard.press('ArrowDown');await expect(page.locator('.brand-accordion').getByRole('button',{name:'KYOKO',exact:true})).toBeFocused();
- await page.getByLabel('Gallery FruitMania directions branch').selectOption('fruitmania-al-ain');await expect(page.locator('.project-fruitmania .brand-directions a')).toHaveAttribute('href',branches.find(b=>b.id==='fruitmania-al-ain').directions);
- console.log('Focused finder: meal flow, groups, state, original budget and curation');await go('');
- await page.locator('.craving-feature [data-craving="Sushi"]').click();
- await expect(dialog).toBeVisible();await expect(dialog.locator('.cravings').getByRole('button',{name:'Sushi',exact:true})).toHaveAttribute('aria-pressed','true');
- assert.equal(await dialog.locator('.finder-live-summary').count(),0);
- await next();await expect(dialog.getByRole('group',{name:'Protein',exact:true})).toBeVisible();await expect(dialog.getByRole('group',{name:'Preparation',exact:true})).toBeVisible();await expect(dialog.getByRole('group',{name:'Spice preference',exact:true})).toBeVisible();
- await dialog.getByRole('group',{name:'Preparation',exact:true}).getByRole('button',{name:'Cooked',exact:true}).click();
- await dialog.getByRole('button',{name:'Back',exact:true}).click();await expect(dialog.locator('.cravings').getByRole('button',{name:'Sushi',exact:true})).toHaveAttribute('aria-pressed','true');await next();await expect(dialog.getByRole('button',{name:'Cooked',exact:true})).toHaveAttribute('aria-pressed','true');
- await page.screenshot({path:'/tmp/revision-preferences.png',animations:'disabled'});
- await next();assert.ok(await dialog.locator('input').evaluateAll(items=>items.length>0&&items.every(el=>parseFloat(getComputedStyle(el).fontSize)>=16)));await dialog.getByRole('button',{name:'Up to AED 50',exact:true}).click();await next();
- await expect(dialog.getByRole('button',{name:'All locations',exact:false})).toBeVisible();assert.equal(await dialog.locator('.branch-choices').count(),0);
- await dialog.getByRole('button',{name:'Show my matches',exact:true}).click();await expect(page.getByRole('heading',{name:'Your matches.',exact:true})).toBeVisible();
- await expect(page.locator('.dish-card')).toHaveCount(6);await checkLimit(50);assert.ok((await page.locator('.dish-card').evaluateAll(items=>items.map(e=>e.dataset.role))).every(r=>r==='meal'));
- await page.screenshot({path:'/tmp/revision-matches.png',fullPage:true,animations:'disabled'});
- await page.getByRole('button',{name:'See more matches',exact:true}).click();await expect(page.locator('.dish-card')).toHaveCount(12);await checkLimit(50);
- await page.getByRole('button',{name:'Change answers',exact:true}).click();await dialog.locator('.compact-summary>summary').click();await dialog.getByRole('button',{name:'Edit budget',exact:true}).click();await expect(dialog.getByRole('button',{name:'Up to AED 50',exact:true})).toHaveAttribute('aria-pressed','true');await dialog.getByRole('textbox').count();
- await dialog.getByLabel('Custom maximum price per dish').fill('1');await next();await dialog.getByRole('button',{name:'Show my matches',exact:true}).click();await expect(page.getByText('No matches this time.')).toBeVisible();await expect(page.getByRole('button',{name:'Adjust budget',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Change craving',exact:true}).click();await expect(dialog.locator('.cravings').getByRole('button',{name:'Sushi',exact:true})).toHaveAttribute('aria-pressed','true');await page.keyboard.press('Escape');
- console.log('Dessert and drink flows skip irrelevant preferences');
- for(const [craving,role] of [['Desserts','dessert'],['Juices','drink']]){
-  await go('');await page.locator(`.craving-feature [data-craving="${craving}"]`).click();await next();await expect(dialog.getByRole('heading',{name:'What’s your budget?',exact:true})).toBeVisible();await expect(dialog.locator('.progress')).toHaveAttribute('aria-label','Step 2 of 3');
-  await dialog.getByRole('button',{name:'Up to AED 50',exact:true}).click();await next();
-  if(craving==='Juices'){await dialog.getByRole('button',{name:'Choose a branch',exact:false}).click();await expect(dialog.locator('.branch-choices')).toBeVisible();await dialog.locator('.branch-choices').getByRole('button',{name:'FruitMania Abu Dhabi',exact:true}).click();}
-  await dialog.getByRole('button',{name:'Show my matches',exact:true}).click();await expect(page.locator('.dish-card')).toHaveCount(6);await checkLimit(50);assert.ok((await page.locator('.dish-card').evaluateAll(items=>items.map(e=>e.dataset.role))).every(r=>r===role));
- }
- console.log('Surprise meals and location denial');
- await go('');await page.locator('nav').getByRole('button',{name:'SS Menu Finder',exact:true}).click();await dialog.locator('.compact-summary>summary').click();await dialog.getByRole('button',{name:'Start again',exact:true}).click();await expect(dialog.locator('.surprise-choice')).toHaveAttribute('aria-pressed','true');await next();await next();await dialog.getByRole('button',{name:'Up to AED 75',exact:true}).click();await next();
- await page.evaluate(()=>Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:(_,fail)=>fail({code:1})},configurable:true}));await dialog.getByRole('button',{name:'Near me',exact:false}).click();await expect(dialog.getByRole('status').filter({hasText:'Location could not be shared'})).toBeVisible();await dialog.getByRole('button',{name:'Show matches in all locations',exact:true}).click();await expect(page.locator('.dish-card')).toHaveCount(6);await checkLimit(75);assert.ok((await page.locator('.dish-card').evaluateAll(items=>items.map(e=>e.dataset.role))).every(r=>r==='meal'));assert.ok(new Set(await page.locator('.dish-restaurant>span').allTextContents()).size>=4);
- console.log('Browse stays complete, searchable, and separately filtered');
- await page.getByRole('button',{name:'Browse all dishes',exact:true}).first().click();await expect(page.getByRole('heading',{name:'Browse all dishes.',exact:true})).toBeVisible();
- for(const name of ['KAIZU','KYOKO','Nashmeyyeh','FruitMania','Jaj Makeena','SAKAI']){await page.getByRole('textbox',{name:'Search dishes',exact:true}).fill(name);await expect(page.locator('.dish-card').first()).toBeVisible();}
- await page.getByRole('textbox',{name:'Search dishes',exact:true}).fill('Garlic Sauce');await expect(page.locator('.dish-card').first()).toBeVisible();await page.getByRole('button',{name:'Clear filters',exact:true}).click();
- console.log('Map, seven exact directions, and location state');await go('#locations');await expect(page.locator('.branch-pin-shell')).toHaveCount(7);await expect(page.locator('.branch')).toHaveCount(7);
- assert.equal(await page.locator('.map-pan').count(),0);
- for(const branch of branches){const card=page.locator(`[data-branch="${branch.id}"]`);await expect(card.getByRole('link',{name:'Get directions',exact:true})).toHaveAttribute('href',branch.directions);await card.locator('.branch-select').click();await expect(card).toHaveClass(/selected/);await expect(page.locator('.leaflet-popup-content')).toHaveCount(1);}
- await page.getByRole('button',{name:'Show all locations',exact:true}).click();await page.getByRole('button',{name:'FruitMania · Al Ain map pin',exact:true}).click();await expect(page.locator('[data-branch="fruitmania-al-ain"]')).toHaveClass(/selected/);await expect(page.locator('[data-branch="fruitmania-al-ain"]')).toBeInViewport();
- await page.getByRole('button',{name:'Show all locations',exact:true}).click();await page.getByRole('button',{name:'KYOKO · Abu Dhabi map pin',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.locator('[data-branch="kyoko-abu-dhabi"] .branch-select')).toBeFocused();
- await page.locator('.map-filter-chips').getByRole('button',{name:'FruitMania',exact:true}).click();await expect(page.locator('.branch-pin-shell')).toHaveCount(2);await expect(page.locator('.branch')).toHaveCount(2);
- await page.getByRole('button',{name:'Show all locations',exact:true}).click();
- await page.evaluate(()=>Object.defineProperty(navigator,'geolocation',{value:undefined,configurable:true}));await page.getByRole('button',{name:'Find restaurants near me',exact:true}).click();await expect(page.locator('main').getByRole('status').filter({hasText:'Location is unavailable'})).toBeVisible();
- await page.evaluate(()=>Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:ok=>ok({coords:{latitude:24.127,longitude:55.7005}})},configurable:true}));await page.getByRole('button',{name:'Find restaurants near me',exact:true}).click();await expect(page.locator('.branch').first()).toHaveAttribute('data-branch','fruitmania-al-ain');await expect(page.locator('.branch').first()).toHaveClass(/nearest/);
- console.log('Keyboard, typography, mobile, tablet and reduced motion');
- await page.locator('nav').getByRole('button',{name:'SS Menu Finder',exact:true}).click();await expect(dialog).toBeVisible();await dialog.getByRole('button',{name:'Close finder'}).focus();await page.keyboard.press('Shift+Tab');assert.ok(await dialog.evaluate(d=>d.contains(document.activeElement)));await page.keyboard.press('Escape');await expect(page.locator('nav').getByRole('button',{name:'SS Menu Finder',exact:true})).toBeFocused();
- for(const width of [768,390,320]){await page.setViewportSize({width,height:900});for(const hash of ['','#restaurants','#locations','#menu','#restaurant/jaj-makeena']){await go(hash);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow: ${width} ${hash}`);}await go('');await page.screenshot({path:`/tmp/revision-${width}.png`,fullPage:true,animations:'disabled'});}
- await page.setViewportSize({width:390,height:844});await go('');await page.locator('.craving-feature [data-craving="Ramen"]').click();await page.screenshot({path:'/tmp/revision-finder-mobile.png',fullPage:false,animations:'disabled'});assert.ok(await dialog.locator('.cravings button').evaluateAll(items=>items.length>0&&items.every(el=>parseFloat(getComputedStyle(el).fontSize)>=16)));await next();await expect(dialog.getByRole('group',{name:'Protein',exact:true})).toBeVisible();await page.keyboard.press('Escape');
- await go('#locations');await page.getByRole('button',{name:'Explore map',exact:true}).click();await expect(page.locator('.map')).toBeVisible();await page.getByRole('button',{name:'FruitMania · Al Ain map pin',exact:true}).click();await expect(page.locator('.branch-list')).toBeVisible();await expect(page.locator('[data-branch="fruitmania-al-ain"]')).toHaveClass(/selected/);await expect(page.locator('[data-branch="fruitmania-al-ain"]')).toBeInViewport();
- await page.emulateMedia({reducedMotion:'reduce'});await go('#restaurants');assert.equal(await page.locator('.personal-hero-art').evaluate(e=>getComputedStyle(e).animationName),'none');assert.deepEqual(errors,[]);
- const touchContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
- const touch=await touchContext.newPage();await touch.route('https://basemaps.cartocdn.com/**',route=>route.abort());await touch.route('https://tile.openstreetmap.org/**',route=>route.abort());
- await touch.goto(base+'#locations');await touch.getByRole('button',{name:'Explore map',exact:true}).tap();await expect(touch.locator('.regional-land[data-country="United Arab Emirates"]')).toBeVisible();await touch.getByRole('button',{name:'Street detail',exact:true}).tap();await expect(touch.getByText('Street tiles could not load.',{exact:false})).toBeVisible();await expect(touch.locator('.branch-pin-shell')).toHaveCount(7);assert.equal(await touch.locator('.map').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(22, 38, 48)');
- await touch.getByRole('button',{name:'Branch list',exact:true}).tap();await expect(touch.locator('.branch-list')).toBeVisible();await touch.goto(base);await touch.getByRole('button',{name:'Toggle navigation'}).tap();await touch.locator('nav').getByRole('button',{name:'SS Menu Finder',exact:true}).tap();await expect(touch.getByRole('dialog')).toBeVisible();
- const actionBox=await touch.getByRole('dialog').getByRole('button',{name:'Continue',exact:true}).boundingBox();assert.ok(actionBox&&actionBox.y+actionBox.height<=844);await touch.getByRole('button',{name:'Close finder',exact:true}).tap();await expect(touch.getByRole('button',{name:'Toggle navigation'})).toBeFocused();await touchContext.close();
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { chromium, expect } from "@playwright/test";
+import { branches, cravings } from "../src/data.js";
+import { cravingMedia } from "../src/cravingMedia.js";
 
- console.log('PASS: responsive revisions, curation, full finder, all branches, keyboard, and location flows.');
-}finally{await browser.close();}
+const base = process.env.SITE_URL || "http://localhost:5173/";
+const menu = JSON.parse(readFileSync(new URL("../src/dishes.json", import.meta.url)));
+const dishes = Object.fromEntries(menu.map((dish) => [dish.id, dish]));
+const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
+const page = await browser.newPage({ viewport: { width: 1440, height: 940 } });
+const errors = [];
+page.on("pageerror", (error) => errors.push(error.message));
+page.on("console", (event) => { if (event.type() === "error") errors.push(event.text()); });
+const finder = page.locator(".finder-workspace");
+const next = () => finder.getByRole("button", { name: "Continue", exact: true }).click();
+const back = () => finder.getByRole("button", { name: "Back", exact: true }).click();
+const heading = (name) => expect(finder.getByRole("heading", { name, exact: true })).toBeFocused();
+const start = async (craving) => {
+  await page.goto(base + "#finder");
+  const chosen = page.locator("#finder").getByRole("button", { name: craving, exact: true });
+  if (cravingMedia[craving]) {
+    await expect(chosen.locator("img")).toHaveAttribute("src", `.${dishes[cravingMedia[craving].dishId].imagePath}`);
+  }
+  await chosen.click();
+  await expect(finder).toBeVisible();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+};
+const submit = () => finder.getByRole("button", { name: "Show my matches", exact: true }).click();
+
+async function checkMatches(role, budget) {
+  await expect(page.getByRole("heading", { name: "Your matches." })).toBeFocused();
+  const cards = page.locator(".dish-card");
+  await expect(cards).toHaveCount(6);
+  for (const card of await cards.all()) {
+    const dish = dishes[await card.getAttribute("data-dish-id")];
+    assert.match(await card.getAttribute("data-role"), new RegExp(`^${role}$`));
+    assert.ok(dish.originalPriceAED <= budget);
+    assert.equal(Number((await card.locator(".price").textContent()).replace("AED ", "")), dish.originalPriceAED);
+    await expect(card.locator(".match")).not.toBeEmpty();
+    if (dish.imagePath) await expect(card.locator(".dish-photo > img")).toHaveAttribute("src", `.${dish.imagePath}`);
+    else await expect(card.locator(".dish-photo .intentional-placeholder")).toBeVisible();
+    await expect(card.getByRole("link", { name: "View menu", exact: true })).toBeVisible();
+    await expect(card.getByRole("link", { name: "Get directions", exact: true })).toBeVisible();
+  }
+}
+
+try {
+  for (const craving of cravings) {
+    await start(craving);
+    await back();
+    await heading("What are you craving?");
+    await expect(finder.getByRole("button", { name: craving, exact: true })).toHaveAttribute("aria-pressed", "true");
+  }
+
+  await start("Sushi");
+  await heading("How do you like it?");
+  const cooked = finder.getByRole("button", { name: "Cooked", exact: true });
+  await cooked.click();
+  await back();
+  await next();
+  await expect(cooked).toHaveAttribute("aria-pressed", "true");
+  await next();
+  await heading("What’s your budget?");
+  await finder.getByRole("button", { name: "Up to AED 50", exact: true }).click();
+  await next();
+  await back();
+  await expect(finder.getByRole("button", { name: "Up to AED 50", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await next();
+  await heading("Where would you like to eat?");
+  await submit();
+  await checkMatches("meal", 50);
+  await expect(page.locator(".menu-heading")).toContainText("Original delivery-menu prices");
+  await page.getByRole("button", { name: "See more matches" }).click();
+  await expect(page.locator(".dish-card")).toHaveCount(12);
+
+  await page.getByRole("button", { name: "Change craving", exact: true }).click();
+  await finder.getByRole("button", { name: "Sushi", exact: true }).click();
+  await finder.getByRole("button", { name: "Chicken", exact: true }).click();
+  await expect(finder.locator(".finder-summary")).toContainText("Chicken · Up to AED 50");
+  await next();
+  await next();
+  await finder.getByRole("spinbutton", { name: "Custom maximum price per dish" }).fill("0");
+  await next();
+  await submit();
+  await expect(page.getByRole("heading", { name: "No matches for these answers." })).toBeVisible();
+  await page.locator(".empty").getByRole("button", { name: "Adjust budget" }).click();
+  await heading("What’s your budget?");
+  await expect(finder.getByRole("spinbutton")).toHaveValue("0");
+  await finder.getByRole("button", { name: "Up to AED 50" }).click();
+  await next();
+  await submit();
+  await checkMatches("meal", 50);
+
+  for (const [craving, role] of [["Desserts", "dessert"], ["Juices", "drink"]]) {
+    await start(craving);
+    await heading("What’s your budget?");
+    await expect(finder.locator(".finder-progress")).toHaveAttribute("aria-label", "Step 2 of 3");
+    await finder.getByRole("button", { name: "Up to AED 50" }).click();
+    await next();
+    if (craving === "Juices") {
+      await finder.getByRole("button", { name: "Choose a branch" }).click();
+      await expect(finder.getByRole("button", { name: "Show my matches" })).toBeDisabled();
+      await finder.getByRole("combobox", { name: "Branch" }).selectOption("fruitmania-abu-dhabi");
+    }
+    await submit();
+    await checkMatches(role, 50);
+  }
+  const abuDhabi = branches.find((branch) => branch.id === "fruitmania-abu-dhabi");
+  for (const link of await page.locator(".dish-card").getByRole("link", { name: "Get directions" }).all()) {
+    await expect(link).toHaveAttribute("href", abuDhabi.directions);
+  }
+  await page.getByRole("button", { name: "Change location", exact: true }).click();
+  await finder.getByRole("combobox", { name: "Branch" }).selectOption("fruitmania-al-ain");
+  await submit();
+  await expect(page.locator(".empty")).toContainText("Al Ain menu availability is unconfirmed");
+  await expect(page.locator(".dish-card")).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Browse all dishes" }).click();
+  await expect(page.getByRole("heading", { name: "Browse the menus." })).toBeVisible();
+  await page.getByRole("combobox", { name: "Restaurant", exact: true }).selectOption("sakai");
+  await page.getByRole("searchbox", { name: "Search dishes" }).fill("Crispy Prawn Volcano");
+  await expect(page.locator(".dish-card .price")).toHaveText("AED 53");
+  await page.getByRole("spinbutton", { name: "Maximum AED per dish" }).fill("42.40");
+  await expect(page.locator(".dish-card")).toHaveCount(0);
+  await page.getByRole("spinbutton", { name: "Maximum AED per dish" }).fill("53");
+  const dishPhoto = page.locator(".dish-photo");
+  await dishPhoto.click();
+  await expect(page.getByRole("dialog", { name: "Dish details" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dishPhoto).toBeFocused();
+  await page.locator(".dish-card .select-dish").click();
+  await page.getByRole("button", { name: "Compare 1 selected dishes" }).click();
+  await expect(page.getByRole("dialog", { name: "Compare dishes" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto(base + "#menu/jaj-makeena");
+  await expect(page.locator(".dish-photo .intentional-placeholder").first()).toBeVisible();
+  assert.deepEqual(errors, []);
+  console.log("PASS menus and finder: all craving photos, forward/back/edit, tight and zero budgets, meal/dessert/juice matches, unconfirmed branch, original price, details and comparison.");
+} finally {
+  await browser.close();
+}

@@ -1,32 +1,130 @@
-import {chromium,expect} from '@playwright/test';
-import assert from 'node:assert/strict';
-import {branches,byId} from '../src/data.js';
-const base=process.env.SITE_URL||'http://localhost:5173/';
-const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
-const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await page.route('https://basemaps.cartocdn.com/**',r=>r.abort());await page.route('https://tile.openstreetmap.org/**',r=>r.abort());
-try{
- console.log('Local map with all tile requests blocked');
- await page.goto(base+'#locations');await expect(page.locator('.regional-land[data-country="United Arab Emirates"]')).toBeVisible();assert.ok(await page.locator('.regional-roads').count()>50);assert.ok(await page.locator('.regional-city').count()>5);await expect(page.locator('.branch-pin-shell')).toHaveCount(7);
- await page.locator('.locations-layout').screenshot({path:'/tmp/map-local-working.png'});
- await page.getByRole('button',{name:'Street detail',exact:true}).click();await expect(page.getByText('Street tiles could not load.',{exact:false})).toBeVisible();await expect(page.locator('.regional-land[data-country="United Arab Emirates"]')).toBeVisible();
- await page.getByRole('button',{name:'KAIZU · Abu Dhabi map pin',exact:true}).click();await expect(page.locator('[data-branch="kaizu-abu-dhabi"]')).toHaveClass(/selected/);await page.getByRole('button',{name:'Show all locations',exact:true}).click();await page.getByRole('button',{name:'SAKAI · Abu Dhabi map pin',exact:true}).click();await expect(page.locator('[data-branch="sakai-abu-dhabi"]')).toHaveClass(/selected/);
- await page.locator('.location-areas').getByRole('button',{name:'Al Ain',exact:true}).click();await expect(page.locator('.branch-pin-shell')).toHaveCount(1);await expect(page.locator('.branch')).toHaveCount(1);await expect(page.locator('[data-branch="fruitmania-al-ain"]')).toBeVisible();await page.getByRole('button',{name:'Show all locations',exact:true}).click();await expect(page.locator('.branch-pin-shell')).toHaveCount(7);
- for(const branch of branches){await page.getByRole('button',{name:'Show all locations',exact:true}).click();await page.getByRole('button',{name:`${byId[branch.restaurantId].name} · ${branch.area} map pin`,exact:true}).click();await expect(page.locator(`[data-branch="${branch.id}"]`)).toHaveClass(/selected/);}
- await page.getByRole('button',{name:'Show all locations',exact:true}).click();const coast=page.locator('.regional-land[data-country="United Arab Emirates"]');const beforeZoom=await coast.getAttribute('d');await page.getByRole('button',{name:'Zoom in',exact:true}).click();await expect(coast).not.toHaveAttribute('d',beforeZoom);
- console.log('Verified chicken illustration, live counts, and quick results');
- await page.goto(base);await page.locator('.craving-feature [data-craving="Chicken"]').click();const finder=page.getByRole('dialog',{name:'SS Menu Finder'});await expect(finder.locator('[aria-label="Chicken"]')).toHaveAttribute('data-illustration-dish-id','kaizu-27');await expect(finder.locator('[aria-label="Chicken"] img')).toHaveAttribute('src','./assets/kaizu-27.webp');await expect(finder.getByText('Crispy Chicken Karij · KAIZU',{exact:true})).toBeVisible();await page.screenshot({path:'/tmp/finder-chicken-fixed.png'});await finder.getByRole('button',{name:'See dishes now',exact:true}).click();await expect(page.getByRole('heading',{name:'Your matches.',exact:true})).toBeVisible();await expect(page.locator('.dish-card')).toHaveCount(6);
- await page.goto(base);await page.locator('.craving-feature a[href="#discover"]').click();await expect(page).toHaveURL(/#discover$/);const taste=page.locator('.taste-explorer');await taste.scrollIntoViewIfNeeded();await taste.locator('.taste-photo img').evaluate(i=>i.decode());await taste.screenshot({path:'/tmp/instant-discovery.png'});
- await taste.locator('.taste-cravings').getByRole('button',{name:'Chicken',exact:true}).click();await taste.locator('.taste-budgets').getByRole('button',{name:'AED 50',exact:true}).click();let first=await taste.locator('.taste-story>h3').innerText();assert.ok(Number((await taste.locator('.taste-story>.price').innerText()).replace('AED ',''))<=50);await taste.locator('.select-dish').click();
- await taste.getByRole('button',{name:'Show another dish',exact:true}).click();assert.notEqual(await taste.locator('.taste-story>h3').innerText(),first);await expect(taste.getByRole('button',{name:'Show another dish',exact:true})).toBeFocused();await taste.locator('.select-dish').click();await page.locator('header').getByRole('button',{name:'Compare 2 selected dishes',exact:true}).click();const compare=page.getByRole('dialog',{name:'Compare dishes',exact:true});await expect(compare).toBeVisible();await expect(compare.locator('.comparison-grid>article')).toHaveCount(2);await compare.screenshot({path:'/tmp/compare-two-dishes.png'});await compare.locator('.remove-compare').first().click();await expect(compare.locator('.comparison-grid>article')).toHaveCount(1);await expect(compare.getByRole('button',{name:'Close comparison',exact:true})).toBeFocused();await page.keyboard.press('Escape');await expect(compare).not.toBeVisible();
- console.log('Interactive dish detail and preserved quick-discovery budget');
- await taste.locator('.taste-photo').click();const detail=page.getByRole('dialog',{name:'Dish details',exact:true});await expect(detail).toBeVisible();await expect(detail.locator('h2')).toHaveText(await taste.locator('.taste-story>h3').innerText());await page.keyboard.press('Escape');await expect(taste.locator('.taste-photo')).toBeFocused();
- await taste.getByRole('button',{name:'Fine-tune',exact:true}).click();await expect(finder.locator('.compact-summary>summary')).toContainText('AED 50');await page.keyboard.press('Escape');await taste.getByRole('button',{name:'See my matches',exact:true}).click();await expect(page.locator('.dish-card')).toHaveCount(6);assert.ok((await page.locator('.dish-card .price').allTextContents()).every(s=>Number(s.replace('AED ',''))<=50));await page.locator('.dish-photo').first().click();await expect(detail).toBeVisible();await page.keyboard.press('Escape');
- while(await page.locator('header .compare-toggle').getAttribute('aria-label')!=='Compare 3 selected dishes'){await page.locator('.dish-card .select-dish[aria-pressed=false]').first().click();}
- await page.locator('.dish-card').filter({has:page.locator('.select-dish[aria-pressed=false]')}).first().locator('.dish-photo').click();await expect(detail).toBeVisible();await detail.locator('.select-dish').click();await expect(detail).not.toBeVisible();await expect(compare).toBeVisible();await expect(compare.locator('.comparison-grid>article')).toHaveCount(3);await expect(compare.getByText('Compare up to 3 dishes. Remove one to add another.',{exact:true})).toBeVisible();assert.ok(await compare.evaluate(el=>el.contains(document.activeElement)));await compare.getByRole('button',{name:'Clear selection',exact:true}).click();await expect(compare.locator('.comparison-empty')).toBeVisible();await compare.getByRole('button',{name:'Close comparison',exact:true}).click();await expect(page.locator('header .compare-toggle')).toBeDisabled();
- console.log('Mobile and tablet discovery interactions');
- for(const width of [768,390,320]){await page.setViewportSize({width,height:844});for(const hash of ['','#locations','#menu']){await page.goto(base+hash);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow: ${width} ${hash}`);}await page.goto(base+'#discover');await page.locator('.taste-explorer').scrollIntoViewIfNeeded();await page.screenshot({path:`/tmp/discovery-${width}.png`});}
- await page.setViewportSize({width:390,height:844});await page.goto(base+'#locations');await page.getByRole('button',{name:'Explore map',exact:true}).click();await expect(page.locator('.regional-land[data-country="United Arab Emirates"]')).toBeVisible();await page.locator('.map-wrap').screenshot({path:'/tmp/local-map-mobile.png'});await page.getByRole('button',{name:'FruitMania · Al Ain map pin',exact:true}).click();await expect(page.locator('.branch-list')).toBeVisible();await expect(page.locator('[data-branch="fruitmania-al-ain"]')).toHaveClass(/selected/);
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto(base+'#discover');assert.equal(await page.locator('.taste-photo img').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');assert.deepEqual(errors,[]);
- console.log('PASS: local geography, both nearby pins, city filters, chicken source photo, live picker, budget preservation, compare, dish dialogs, responsive layouts and reduced motion.');
-}finally{await browser.close();}
+import assert from "node:assert/strict";
+import { chromium, expect } from "@playwright/test";
+import { branches, byId } from "../src/data.js";
+
+const base = process.env.SITE_URL || "http://localhost:5173/";
+const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
+const context = await browser.newContext({
+  viewport: { width: 1440, height: 940 },
+  geolocation: { latitude: 24.459616367657265, longitude: 54.388346280394636 },
+  permissions: ["geolocation"],
+});
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", (error) => errors.push(error.message));
+const row = (id) => page.locator(`[data-branch="${id}"]`);
+const pin = (branch, targetPage = page) => targetPage.getByRole("button", {
+  name: `${byId[branch.restaurantId].name} · ${branch.area} map pin`, exact: true,
+});
+const reset = () => page.getByRole("button", { name: "Show all locations" }).click();
+
+try {
+  const clickedDirections = [];
+  await context.route("https://maps.app.goo.gl/**", async (route) => {
+    clickedDirections.push(route.request().url());
+    await route.fulfill({ status: 200, body: "Directions link intercepted for verification" });
+  });
+  await page.goto(base + "#locations");
+  await expect(page.locator(".regional-land[data-country='United Arab Emirates']")).toBeVisible();
+  await expect(page.locator(".branch-pin-shell")).toHaveCount(7);
+  await expect(page.locator(".branch")).toHaveCount(7);
+  await expect(page.locator(".branch-distance")).toHaveCount(0);
+
+  for (const branch of branches) {
+    const directions = row(branch.id).getByRole("link", { name: "Get directions", exact: false });
+    await expect(directions).toHaveAttribute("href", branch.directions);
+    const [popup] = await Promise.all([page.waitForEvent("popup"), directions.click()]);
+    await popup.waitForLoadState("domcontentloaded");
+    await popup.close();
+    await row(branch.id).locator(".branch-select").click();
+    await expect(pin(branch)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".leaflet-popup-content")).toContainText(`${byId[branch.restaurantId].name} · ${branch.area}`);
+  }
+  assert.deepEqual(clickedDirections, branches.map((branch) => branch.directions));
+  for (const branch of branches) {
+    await reset();
+    await pin(branch).click();
+    await expect(row(branch.id)).toHaveClass(/selected/);
+    await expect(row(branch.id)).toBeInViewport();
+  }
+
+  const kyoko = branches.find((branch) => branch.restaurantId === "kyoko");
+  await reset();
+  await row(kyoko.id).locator(".branch-select").focus();
+  await page.keyboard.press("Enter");
+  await expect(pin(kyoko)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(row(kyoko.id).locator(".branch-select")).toBeFocused();
+  await page.getByRole("combobox", { name: "City" }).selectOption("Al Ain");
+  await expect(page.locator(".branch")).toHaveCount(1);
+  await expect(page.locator(".branch-pin-shell")).toHaveCount(1);
+  await reset();
+
+  await page.getByRole("button", { name: "Find restaurants near me" }).click();
+  await expect(page.locator(".location-status")).toContainText("Distances are approximate and straight-line");
+  await expect(page.locator(".branch").first()).toHaveAttribute("data-branch", kyoko.id);
+  await expect(row(kyoko.id).locator(".branch-distance")).toHaveText("Approx. 0.0 km straight-line");
+
+  for (const [code, message] of [[1, "denied"], [2, "unavailable"], [3, "timed out"], [0, "unavailable"]]) {
+    const privateContext = await browser.newContext();
+    await privateContext.addInitScript((errorCode) => {
+      window.locationRequests = 0;
+      Object.defineProperty(navigator, "geolocation", {
+        configurable: true,
+        value: errorCode ? {
+          getCurrentPosition: (_success, fail) => { window.locationRequests++; fail({ code: errorCode }); },
+        } : undefined,
+      });
+    }, code);
+    const privatePage = await privateContext.newPage();
+    await privatePage.goto(base + "#locations");
+    await expect(privatePage.locator(".branch-pin-shell")).toHaveCount(7);
+    assert.equal(await privatePage.evaluate(() => window.locationRequests), 0);
+    await privatePage.getByRole("button", { name: "Find restaurants near me" }).click();
+    await expect(privatePage.locator(".location-status")).toContainText(message);
+    await privatePage.locator(".branch-select").last().click();
+    await expect(privatePage.locator(".branch.selected")).toHaveCount(1);
+
+    if (code === 1) {
+      await privatePage.goto(base + "#finder");
+      await privatePage.locator("#finder").getByRole("button", { name: "Juices", exact: true }).click();
+      await privatePage.getByRole("button", { name: "Continue" }).click();
+      await privatePage.getByRole("button", { name: "Near me", exact: true }).click();
+      await expect(privatePage.locator(".finder-geo-status")).toContainText("denied");
+      await privatePage.getByRole("button", { name: "Show matches in all locations" }).click();
+      await expect(privatePage.locator(".dish-card")).toHaveCount(6);
+    }
+    await privateContext.close();
+  }
+
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const touch = await mobile.newPage();
+  await touch.goto(base + "#locations");
+  const alAin = branches.find((branch) => branch.id === "fruitmania-al-ain");
+  await pin(alAin, touch).tap();
+  await expect(touch.locator(`[data-branch="${alAin.id}"]`)).toHaveClass(/selected/);
+  await expect(touch.locator(`[data-branch="${alAin.id}"]`)).toBeInViewport();
+  await touch.locator(`[data-branch="${alAin.id}"] .branch-select`).tap();
+  await expect(pin(alAin, touch)).toHaveAttribute("aria-pressed", "true");
+  await expect(touch.locator(".leaflet-popup-content")).toContainText("FruitMania · Al Ain");
+  await mobile.close();
+
+  for (const pattern of ["https://basemaps.cartocdn.com/**", "https://tile.openstreetmap.org/**"]) {
+    await page.route(pattern, (route) => route.abort());
+  }
+  await page.getByRole("button", { name: "Street detail" }).click();
+  await expect(page.locator(".map-layer-status")).toContainText("Street tiles could not load", { timeout: 15_000 });
+  await expect(page.locator(".branch-pin-shell")).toHaveCount(7);
+  await expect(page.locator(".regional-land[data-country='United Arab Emirates']")).toBeVisible();
+
+  await page.goto(base + "#discover");
+  await page.getByRole("button", { name: "Chicken", exact: true }).click();
+  await page.getByRole("button", { name: "AED 50", exact: true }).click();
+  await page.getByRole("button", { name: "Show another dish" }).click();
+  await page.getByRole("button", { name: "See my matches" }).click();
+  await expect(page.locator(".dish-card")).toHaveCount(6);
+  assert.deepEqual(errors, []);
+  console.log("PASS locations: 7 direction actions and pins, two-way keyboard/touch selection, filters, granted/denied/unavailable/timeout, offline map fallback, existing discovery route.");
+} finally {
+  await browser.close();
+}

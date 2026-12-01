@@ -1,0 +1,138 @@
+.finder-workspace { min-height: calc(100svh - var(--nav-height)); padding: clamp(20px, 4vw, 58px) 0 clamp(46px, 6vw, 86px); }
+.finder-wrap { width: min(calc(100% - var(--side) * 2), 944px); margin-inline: auto; }
+.finder-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 15px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.finder-heading strong { color: var(--burgundy); }
+.finder-progress {
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+.finder-progress button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  border-top: 3px solid var(--line);
+  font-size: .86rem;
+  font-weight: 800;
+  color: var(--muted);
+  text-align: left;
+}
+.finder-progress button.reached { border-top-color: var(--burgundy); }
+.finder-progress button[aria-current] { color: var(--burgundy); }
+.finder-progress button span {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font-size: .8rem;
+}
+.finder-progress button[aria-current] span { color: var(--ivory); border-color: var(--burgundy); background: var(--burgundy); }
+.finder-question { padding-block: clamp(24px, 4vw, 58px) clamp(22px, 3vw, 38px); }
+.finder-question h1 { font-size: clamp(2.65rem, 6.4vw, 5.3rem); font-weight: 800; text-wrap: balance; color: var(--ink); }
+.question-description { margin: 10px 0 25px; }
+.finder-cravings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.finder-cravings button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border-radius: 3px;
+  background: var(--paper);
+  transition: background-color .17s ease, box-shadow .17s ease;
+  overflow: clip;
+}
+.finder-cravings button > img { width: 100%; height: auto; aspect-ratio: 2.15; object-fit: cover; }
+.finder-cravings button:last-child > img { object-fit: contain; background: #f8f6f1; }
+.finder-cravings button > span { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 9px 12px; min-height: 46px; font-size: 1rem; font-weight: 800; }
+.finder-cravings button[aria-pressed="true"] { background: var(--burgundy); color: var(--ivory); box-shadow: 0 5px 12px rgb(67 31 40 / .2); }
+.surprise-option { margin-top: 12px; }
+.preference-groups { display: grid; gap: 18px; }
+.preference-groups fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
+.preference-groups legend { font-size: 1.0625rem; font-weight: 800; margin-bottom: 8px; }
+.preference-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.answer-choice {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  font-size: .96rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  transition: background-color .17s ease, border-color .17s ease;
+}
+.answer-choice > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 5px; min-width: 0; }
+.answer-choice[aria-pressed="true"] { border-color: var(--burgundy); background: #eddcd2; color: var(--burgundy); font-weight: 800; }
+@media (hover: hover) and (pointer: fine) {
+  .answer-choice:hover, .finder-cravings button:hover { box-shadow: inset 0 0 0 1px var(--burgundy); }
+}
+.answer-choice:active, .finder-cravings button:active { filter: brightness(.92); }
+.budget-options, .location-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.budget-options .answer-choice { min-height: 65px; }
+.location-options .answer-choice > span { gap: 8px; }
+.custom-budget, .branch-choice label { display: grid; gap: 6px; max-width: 380px; margin-top: 20px; font-weight: 800; }
+.custom-budget > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 3px;
+  padding-left: 12px;
+  color: var(--burgundy);
+}
+.custom-budget input { border: 0; font-weight: 600; }
+.branch-choice p, .finder-geo-status { margin-top: 9px; font-size: .92rem; }
+.finder-summary { border-block: 1px solid var(--line); }
+.finder-summary summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.finder-summary summary::-webkit-details-marker { display: none; }
+.finder-summary summary > span:last-child { flex: none; display: flex; align-items: center; gap: 4px; color: var(--burgundy); }
+.finder-summary[open] summary svg { transform: rotate(180deg); }
+.summary-edit { display: flex; flex-wrap: wrap; column-gap: 18px; padding-bottom: 7px; }
+.summary-edit button { font-size: .875rem; text-decoration: underline; text-underline-offset: .18em; }
+.finder-actions { display: flex; align-items: stretch; justify-content: space-between; gap: 9px; margin-top: 18px; }
+.finder-actions .primary { min-width: 160px; }
+html[data-input-method="keyboard"] .answer-choice { transition: none; }
+
+@media (max-width: 620px) {
+  .finder-progress { gap: 5px; }
+  .finder-progress button { font-size: .75rem; gap: 4px; flex-direction: column; align-items: start; justify-content: center; min-height: 56px; }
+  .finder-progress button span { width: 21px; height: 21px; font-size: .72rem; }
+  .finder-cravings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .finder-cravings button > img { aspect-ratio: 1.52; }
+  .finder-cravings button > span { padding-inline: 8px; }
+  .finder-question h1 { text-wrap: initial; }
+  .question-description { margin-bottom: 16px; }
+  .budget-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .budget-options .answer-choice { min-height: 54px; }
+  .location-options { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .finder-actions .button { min-width: 0; padding-inline: 12px; }
+}
+
+@media (max-width: 360px) {
+  .finder-heading strong { font-size: .875rem; }
+}
